@@ -5,53 +5,66 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Midtrans\Config;
+use Midtrans\Snap;
 
 class CheckoutController extends Controller
 {
     /**
-     * Menampilkan halaman checkout.
+     * Konfigurasi Midtrans.
+     *
+     * Sertifikat SSL menggunakan pengaturan PHP php.ini:
+     * curl.cainfo dan openssl.cafile.
+     *
+     * Jangan mengatur Config::$curlOptions secara manual
+     * karena dapat menghilangkan opsi bawaan SDK Midtrans.
+     */
+    private function configureMidtrans(): void
+    {
+        Config::$serverKey = config('services.midtrans.server_key');
+        Config::$isProduction = (bool) config('services.midtrans.is_production');
+        Config::$isSanitized = (bool) config('services.midtrans.is_sanitized');
+        Config::$is3ds = (bool) config('services.midtrans.is_3ds');
+
+        if (empty(Config::$serverKey)) {
+            throw new \RuntimeException(
+                'Midtrans Server Key belum diatur di file .env.'
+            );
+        }
+
+        if (empty(config('services.midtrans.client_key'))) {
+            throw new \RuntimeException(
+                'Midtrans Client Key belum diatur di file .env.'
+            );
+        }
+    }
+
+    /**
+     * Halaman checkout customer.
      */
     public function index()
     {
         $user = Auth::user();
 
-        // Checkout hanya untuk customer.
-        abort_unless(
-            $user && $user->role && $user->role->name === 'customer',
-            403,
-            'Checkout hanya dapat diakses oleh Customer.'
-        );
-
-        // Ambil keranjang milik customer.
         $cart = DB::table('carts')
             ->where('user_id', $user->id)
             ->first();
 
         if (!$cart) {
-            return redirect()
-                ->route('cart.index')
+            return redirect()->route('cart.index')
                 ->with('error', 'Keranjang kamu masih kosong.');
         }
 
-        // Ambil produk dan varian dari database.
         $cartItems = DB::table('cart_items as ci')
-            ->join(
-                'product_variants as pv',
-                'pv.id',
-                '=',
-                'ci.product_variant_id'
-            )
-            ->join(
-                'products as p',
-                'p.id',
-                '=',
-                'pv.product_id'
-            )
+            ->join('product_variants as pv', 'pv.id', '=', 'ci.product_variant_id')
+            ->join('products as p', 'p.id', '=', 'pv.product_id')
             ->where('ci.cart_id', $cart->id)
             ->where('pv.is_active', 1)
-            ->select([
+            ->where('p.is_active', 1)
+            ->select(
                 'ci.id as cart_item_id',
                 'ci.product_variant_id',
                 'ci.quantity',
@@ -60,75 +73,48 @@ class CheckoutController extends Controller
                 'pv.sku',
                 'pv.price as unit_price',
                 'pv.stock',
-                'p.name',
-            ])
-            ->orderBy('ci.id', 'asc')
+                'p.name'
+            )
             ->get();
 
         if ($cartItems->isEmpty()) {
-            return redirect()
-                ->route('cart.index')
+            return redirect()->route('cart.index')
                 ->with('error', 'Keranjang kamu masih kosong.');
         }
 
-        // Periksa stok sebelum halaman checkout ditampilkan.
         foreach ($cartItems as $item) {
             if ($item->quantity > $item->stock) {
-                return redirect()
-                    ->route('cart.index')
-                    ->with(
-                        'error',
-                        'Stok ' . $item->name . ' tidak mencukupi.'
-                    );
+                return redirect()->route('cart.index')
+                    ->with('error', 'Stok ' . $item->name . ' tidak mencukupi.');
             }
         }
 
-        // Hitung subtotal.
-        $subtotal = $cartItems->sum(function ($item) {
-            return (float) $item->unit_price
-                * (int) $item->quantity;
-        });
+        $subtotal = $cartItems->sum(
+            fn ($item) => (float) $item->unit_price * (int) $item->quantity
+        );
 
-        // Ambil alamat yang sudah tersimpan.
         $addresses = DB::table('user_addresses')
             ->where('user_id', $user->id)
             ->orderByDesc('is_default')
             ->orderByDesc('id')
             ->get();
 
-        return view('store.checkout', [
-            'cartItems' => $cartItems,
-            'subtotal' => $subtotal,
-            'addresses' => $addresses,
-        ]);
+        return view('store.checkout', compact(
+            'cartItems',
+            'subtotal',
+            'addresses'
+        ));
     }
 
-
     /**
-     * Memproses checkout dan menyimpan pesanan.
+     * Proses pembuatan pesanan dan transaksi Midtrans.
      */
     public function store(Request $request)
     {
         $user = Auth::user();
 
-        // Pastikan hanya customer yang dapat membuat pesanan.
-        abort_unless(
-            $user && $user->role && $user->role->name === 'customer',
-            403,
-            'Checkout hanya dapat dilakukan oleh Customer.'
-        );
-
-        /*
-         * Validasi form checkout.
-         *
-         * Customer boleh memilih alamat tersimpan
-         * atau mengisi alamat baru.
-         */
         $validated = $request->validate([
-            'address_id' => [
-                'nullable',
-                'integer',
-            ],
+            'address_id' => ['nullable', 'integer'],
 
             'new_recipient_name' => [
                 'required_without:address_id',
@@ -141,7 +127,7 @@ class CheckoutController extends Controller
                 'required_without:address_id',
                 'nullable',
                 'string',
-                'max:30',
+                'max:25',
             ],
 
             'new_province' => [
@@ -169,346 +155,374 @@ class CheckoutController extends Controller
                 'required_without:address_id',
                 'nullable',
                 'string',
-                'max:20',
+                'max:10',
             ],
 
             'new_full_address' => [
                 'required_without:address_id',
                 'nullable',
                 'string',
-                'max:1000',
             ],
 
-            'courier' => [
-                'required',
-                'string',
-                'max:100',
-            ],
-
-            'service' => [
-                'required',
-                'string',
-                'max:100',
-            ],
-
-            'payment_method' => [
-                'required',
-                'string',
-                'max:100',
-            ],
-
-            'notes' => [
-                'nullable',
-                'string',
-                'max:1000',
-            ],
-        ], [
-            'address_id.integer' => 'Pilihan alamat tidak valid.',
-            'new_recipient_name.required_without' => 'Nama penerima wajib diisi.',
-            'new_phone.required_without' => 'Nomor telepon wajib diisi.',
-            'new_province.required_without' => 'Provinsi wajib diisi.',
-            'new_city.required_without' => 'Kota atau kabupaten wajib diisi.',
-            'new_district.required_without' => 'Kecamatan wajib diisi.',
-            'new_postal_code.required_without' => 'Kode pos wajib diisi.',
-            'new_full_address.required_without' => 'Alamat lengkap wajib diisi.',
-            'courier.required' => 'Silakan pilih kurir.',
-            'service.required' => 'Silakan pilih layanan pengiriman.',
-            'payment_method.required' => 'Silakan pilih metode pembayaran.',
+            'courier' => ['required', 'string', 'max:100'],
+            'service' => ['required', 'string', 'max:100'],
+            'payment_method' => ['required', 'in:midtrans'],
+            'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        // Biaya pengiriman sementara.
-        // Nanti bisa dihubungkan ke perhitungan ongkir kurir.
-        $shippingCost = 10000;
+        $orderId = null;
 
-        /*
-         * Seluruh proses pesanan dilakukan dalam transaksi.
-         * Jika ada proses gagal, perubahan database dibatalkan.
-         */
-        $orderId = DB::transaction(function () use (
-            $user,
-            $validated,
-            $shippingCost
-        ) {
+        try {
             /*
-             * 1. Ambil dan kunci keranjang customer.
+             * Konfigurasi Midtrans.
              */
-            $cart = DB::table('carts')
-                ->where('user_id', $user->id)
-                ->lockForUpdate()
-                ->first();
-
-            if (!$cart) {
-                throw ValidationException::withMessages([
-                    'cart' => 'Keranjang kamu kosong.',
-                ]);
-            }
+            $this->configureMidtrans();
 
             /*
-             * 2. Tentukan alamat pengiriman.
+             * Buat pesanan dan simpan detail.
+             * Stok dan keranjang belum diubah.
              */
-            if (!empty($validated['address_id'])) {
-                // Pastikan alamat benar-benar milik customer.
-                $address = DB::table('user_addresses')
-                    ->where('id', $validated['address_id'])
+            $order = DB::transaction(function () use ($user, $validated) {
+
+                $cart = DB::table('carts')
                     ->where('user_id', $user->id)
+                    ->lockForUpdate()
                     ->first();
 
-                if (!$address) {
+                if (!$cart) {
                     throw ValidationException::withMessages([
-                        'address_id' => 'Alamat pengiriman tidak valid.',
-                    ]);
-                }
-            } else {
-                // Simpan alamat baru ke database.
-                $hasAddress = DB::table('user_addresses')
-                    ->where('user_id', $user->id)
-                    ->exists();
-
-                $addressId = DB::table('user_addresses')->insertGetId([
-                    'user_id' => $user->id,
-                    'recipient_name' => $validated['new_recipient_name'],
-                    'phone' => $validated['new_phone'],
-                    'province' => $validated['new_province'],
-                    'city' => $validated['new_city'],
-                    'district' => $validated['new_district'],
-                    'postal_code' => $validated['new_postal_code'],
-                    'full_address' => $validated['new_full_address'],
-                    'is_default' => $hasAddress ? 0 : 1,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-
-                $address = DB::table('user_addresses')
-                    ->where('id', $addressId)
-                    ->where('user_id', $user->id)
-                    ->first();
-            }
-
-            /*
-             * 3. Ambil produk di keranjang.
-             * Kunci data varian agar stok tidak berubah
-             * bersamaan dengan proses checkout lainnya.
-             */
-            $cartItems = DB::table('cart_items as ci')
-                ->join(
-                    'product_variants as pv',
-                    'pv.id',
-                    '=',
-                    'ci.product_variant_id'
-                )
-                ->join(
-                    'products as p',
-                    'p.id',
-                    '=',
-                    'pv.product_id'
-                )
-                ->where('ci.cart_id', $cart->id)
-                ->where('pv.is_active', 1)
-                ->select([
-                    'ci.id as cart_item_id',
-                    'ci.product_variant_id',
-                    'ci.quantity',
-                    'pv.product_id',
-                    'pv.variant_name',
-                    'pv.sku',
-                    'pv.price',
-                    'pv.stock',
-                    'p.name',
-                ])
-                ->orderBy('ci.id')
-                ->lockForUpdate()
-                ->get();
-
-            if ($cartItems->isEmpty()) {
-                throw ValidationException::withMessages([
-                    'cart' => 'Keranjang kamu masih kosong.',
-                ]);
-            }
-
-            /*
-             * 4. Validasi stok dan hitung subtotal.
-             */
-            $subtotal = 0;
-
-            foreach ($cartItems as $item) {
-                if ($item->quantity < 1) {
-                    throw ValidationException::withMessages([
-                        'cart' => 'Jumlah produk tidak valid.',
+                        'cart' => 'Keranjang kamu kosong.',
                     ]);
                 }
 
-                if ($item->quantity > $item->stock) {
+                /*
+                 * Alamat pengiriman.
+                 */
+                if (!empty($validated['address_id'])) {
+
+                    $address = DB::table('user_addresses')
+                        ->where('id', $validated['address_id'])
+                        ->where('user_id', $user->id)
+                        ->first();
+
+                    if (!$address) {
+                        throw ValidationException::withMessages([
+                            'address_id' => 'Alamat tidak valid.',
+                        ]);
+                    }
+
+                } else {
+
+                    $addressId = DB::table('user_addresses')->insertGetId([
+                        'user_id' => $user->id,
+                        'recipient_name' => $validated['new_recipient_name'],
+                        'phone' => $validated['new_phone'],
+                        'province' => $validated['new_province'],
+                        'city' => $validated['new_city'],
+                        'district' => $validated['new_district'],
+                        'postal_code' => $validated['new_postal_code'],
+                        'full_address' => $validated['new_full_address'],
+                        'is_default' => 0,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+
+                    $address = DB::table('user_addresses')
+                        ->where('id', $addressId)
+                        ->first();
+                }
+
+                /*
+                 * Ambil produk dari keranjang.
+                 */
+                $items = DB::table('cart_items as ci')
+                    ->join('product_variants as pv', 'pv.id', '=', 'ci.product_variant_id')
+                    ->join('products as p', 'p.id', '=', 'pv.product_id')
+                    ->where('ci.cart_id', $cart->id)
+                    ->where('pv.is_active', 1)
+                    ->where('p.is_active', 1)
+                    ->select(
+                        'ci.product_variant_id',
+                        'ci.quantity',
+                        'pv.product_id',
+                        'pv.variant_name',
+                        'pv.sku',
+                        'pv.price',
+                        'pv.stock',
+                        'p.name'
+                    )
+                    ->lockForUpdate()
+                    ->get();
+
+                if ($items->isEmpty()) {
                     throw ValidationException::withMessages([
-                        'cart' => 'Stok produk '
-                            . $item->name
-                            . ' tidak mencukupi.',
+                        'cart' => 'Keranjang kamu kosong.',
                     ]);
                 }
 
-                $subtotal +=
-                    (float) $item->price
-                    * (int) $item->quantity;
-            }
+                /*
+                 * Validasi stok dan hitung total.
+                 */
+                $subtotal = 0;
+                $snapItems = [];
 
-            $discountAmount = 0;
-            $totalAmount = $subtotal
-                - $discountAmount
-                + $shippingCost;
+                foreach ($items as $item) {
 
-            /*
-             * 5. Buat nomor pesanan unik.
-             */
-            do {
-                $orderNumber = 'VLR-'
-                    . now()->format('Ymd')
-                    . '-'
-                    . Str::upper(Str::random(6));
+                    if (
+                        $item->quantity < 1 ||
+                        $item->quantity > $item->stock
+                    ) {
+                        throw ValidationException::withMessages([
+                            'cart' => 'Stok ' . $item->name . ' tidak mencukupi.',
+                        ]);
+                    }
 
-                $orderExists = DB::table('orders')
-                    ->where('order_number', $orderNumber)
-                    ->exists();
-            } while ($orderExists);
+                    $price = (int) round((float) $item->price);
+                    $qty = (int) $item->quantity;
 
-            /*
-             * 6. Simpan pesanan utama.
-             */
-            $orderId = DB::table('orders')->insertGetId([
-                'user_id' => $user->id,
-                'coupon_id' => null,
-                'order_number' => $orderNumber,
+                    $subtotal += $price * $qty;
 
-                'recipient_name' => $address->recipient_name,
-                'recipient_phone' => $address->phone,
+                    $snapItems[] = [
+                        'id' => (string) $item->product_variant_id,
+                        'price' => $price,
+                        'quantity' => $qty,
+                        'name' => Str::limit(
+                            $item->name . ' ' . ($item->variant_name ?? ''),
+                            50,
+                            ''
+                        ),
+                    ];
+                }
 
-                'shipping_address' => implode(', ', array_filter([
+                /*
+                 * Ongkir sementara Rp10.000.
+                 */
+                $shippingCost = 10000;
+                $total = $subtotal + $shippingCost;
+
+                if ($total < 1 || $total > 500000000) {
+                    throw ValidationException::withMessages([
+                        'payment_method' => 'Total pembayaran tidak valid.',
+                    ]);
+                }
+
+                /*
+                 * Nomor pesanan.
+                 */
+                $orderNumber = 'VLR-' . now()->format('YmdHis')
+                    . '-' . Str::upper(Str::random(5));
+
+                $shippingAddress = implode(', ', array_filter([
                     $address->full_address,
                     $address->district,
                     $address->city,
                     $address->province,
                     $address->postal_code,
-                ])),
+                ]));
 
-                'subtotal' => $subtotal,
-                'discount_amount' => $discountAmount,
-                'shipping_cost' => $shippingCost,
-                'total_amount' => $totalAmount,
-
-                'order_status' => 'processing',
-                'payment_status' => 'pending',
-                'notes' => $validated['notes'] ?? null,
-
-                'ordered_at' => now(),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
-            /*
-             * 7. Simpan detail produk pesanan
-             * dan kurangi stok masing-masing varian.
-             */
-            foreach ($cartItems as $item) {
-                DB::table('order_items')->insert([
-                    'order_id' => $orderId,
-                    'product_id' => $item->product_id,
-                    'product_variant_id' => $item->product_variant_id,
-                    'product_name' => $item->name,
-                    'variant_name' => $item->variant_name,
-                    'sku' => $item->sku,
-                    'price' => $item->price,
-                    'quantity' => $item->quantity,
-                    'subtotal' => (float) $item->price
-                        * (int) $item->quantity,
+                /*
+                 * Simpan pesanan.
+                 */
+                $newOrderId = DB::table('orders')->insertGetId([
+                    'user_id' => $user->id,
+                    'coupon_id' => null,
+                    'order_number' => $orderNumber,
+                    'recipient_name' => $address->recipient_name,
+                    'recipient_phone' => $address->phone,
+                    'shipping_address' => $shippingAddress,
+                    'subtotal' => $subtotal,
+                    'discount_amount' => 0,
+                    'shipping_cost' => $shippingCost,
+                    'total_amount' => $total,
+                    'order_status' => 'pending',
+                    'payment_status' => 'pending',
+                    'notes' => $validated['notes'] ?? null,
+                    'ordered_at' => now(),
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
 
-                DB::table('product_variants')
-                    ->where('id', $item->product_variant_id)
-                    ->decrement('stock', $item->quantity);
+                /*
+                 * Simpan detail produk pesanan.
+                 */
+                foreach ($items as $item) {
+
+                    DB::table('order_items')->insert([
+                        'order_id' => $newOrderId,
+                        'product_id' => $item->product_id,
+                        'product_variant_id' => $item->product_variant_id,
+                        'product_name' => $item->name,
+                        'variant_name' => $item->variant_name,
+                        'sku' => $item->sku,
+                        'price' => $item->price,
+                        'quantity' => $item->quantity,
+                        'subtotal' => (float) $item->price * (int) $item->quantity,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+
+                /*
+                 * Simpan data pembayaran.
+                 */
+                DB::table('payments')->insert([
+                    'order_id' => $newOrderId,
+                    'payment_gateway' => 'midtrans',
+                    'payment_method' => 'midtrans',
+                    'transaction_id' => $orderNumber,
+                    'amount' => $total,
+                    'payment_status' => 'pending',
+                    'payment_url' => null,
+                    'paid_at' => null,
+                    'gateway_response' => null,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+                /*
+                 * Simpan data pengiriman.
+                 */
+                DB::table('shipments')->insert([
+                    'order_id' => $newOrderId,
+                    'courier' => $validated['courier'],
+                    'service' => $validated['service'],
+                    'tracking_number' => null,
+                    'shipping_status' => 'waiting',
+                    'shipped_at' => null,
+                    'delivered_at' => null,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+                /*
+                 * Riwayat pesanan.
+                 */
+                DB::table('order_status_histories')->insert([
+                    'order_id' => $newOrderId,
+                    'user_id' => $user->id,
+                    'status' => 'pending',
+                    'note' => 'Menunggu pembayaran Midtrans.',
+                    'created_at' => now(),
+                ]);
+
+                return [
+                    'id' => $newOrderId,
+                    'number' => $orderNumber,
+                    'total' => $total,
+                    'items' => $snapItems,
+                    'recipient' => $address->recipient_name,
+                    'phone' => $address->phone,
+                    'email' => $user->email,
+                ];
+            });
+
+            $orderId = $order['id'];
+
+            /*
+             * Buat transaksi Midtrans Snap.
+             */
+            $params = [
+                'transaction_details' => [
+                    'order_id' => $order['number'],
+                    'gross_amount' => (int) $order['total'],
+                ],
+
+                'item_details' => array_merge(
+                    $order['items'],
+                    [[
+                        'id' => 'SHIPPING',
+                        'price' => 10000,
+                        'quantity' => 1,
+                        'name' => 'Ongkos Kirim',
+                    ]]
+                ),
+
+                'customer_details' => [
+                    'first_name' => $order['recipient'],
+                    'email' => $order['email'],
+                    'phone' => $order['phone'],
+                ],
+
+                'callbacks' => [
+                    'finish' => route('customer.orders.index'),
+                    'pending' => route('customer.orders.index'),
+                    'error' => route('customer.orders.index'),
+                ],
+            ];
+
+            $snap = Snap::createTransaction($params);
+
+            if (empty($snap->redirect_url)) {
+                throw new \RuntimeException(
+                    'Midtrans tidak mengembalikan URL pembayaran.'
+                );
             }
 
             /*
-             * 8. Simpan data pembayaran.
-             *
-             * Status pending karena belum ada
-             * koneksi payment gateway otomatis.
+             * Simpan URL pembayaran.
              */
-            DB::table('payments')->insert([
-                'order_id' => $orderId,
-                'payment_gateway' => 'manual',
-                'payment_method' => $validated['payment_method'],
-                'transaction_id' => null,
-                'amount' => $totalAmount,
-                'payment_status' => 'pending',
-                'payment_url' => null,
-                'paid_at' => null,
-                'gateway_response' => null,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+            DB::table('payments')
+                ->where('order_id', $orderId)
+                ->update([
+                    'payment_url' => $snap->redirect_url,
+                    'gateway_response' => json_encode([
+                        'token' => $snap->token,
+                        'redirect_url' => $snap->redirect_url,
+                    ]),
+                    'updated_at' => now(),
+                ]);
 
             /*
-             * 9. Simpan informasi pengiriman.
+             * Arahkan customer ke Midtrans Snap.
              */
-            DB::table('shipments')->insert([
-                'order_id' => $orderId,
-                'courier' => $validated['courier'],
-                'service' => $validated['service'],
-                'tracking_number' => null,
-                'shipping_status' => 'waiting',
-                'shipped_at' => null,
-                'delivered_at' => null,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+            return redirect()->away($snap->redirect_url);
 
-            /*
-             * 10. Catat riwayat status pesanan.
-             */
-            DB::table('order_status_histories')->insert([
-                'order_id' => $orderId,
+        } catch (ValidationException $e) {
+
+            throw $e;
+
+        } catch (\Throwable $e) {
+
+            Log::error('VELORA checkout Midtrans error', [
                 'user_id' => $user->id,
-                'status' => 'processing',
-                'note' => 'Pesanan berhasil dibuat oleh customer.',
-                'created_at' => now(),
-            ]);
-
-            // Simpan notifikasi agar muncul di ikon lonceng customer.
-            DB::table('notifications')->insert([
-                'user_id' => $user->id,
-                'title' => 'Pesanan berhasil dibuat',
-                'message' => 'Pesanan ' . $orderNumber . ' berhasil dibuat. Total pembayaran Rp '
-                    . number_format($totalAmount, 0, ',', '.')
-                    . '. Status pesanan: menunggu proses.',
-                'type' => 'order',
-                'is_read' => 0,
-                'read_at' => null,
-                'created_at' => now(),
+                'order_id' => $orderId,
+                'message' => $e->getMessage(),
             ]);
 
             /*
-             * 11. Kosongkan keranjang setelah pesanan
-             * berhasil tersimpan.
+             * Jika pembuatan transaksi gagal,
+             * tandai pesanan dan pembayaran sebagai gagal.
+             * Stok dan keranjang tidak dikurangi.
              */
-            DB::table('cart_items')
-                ->where('cart_id', $cart->id)
-                ->delete();
+            if ($orderId) {
 
-            return $orderId;
-        });
+                DB::transaction(function () use ($orderId) {
 
-        /*
-         * 12. Tampilkan pesan berhasil.
-         */
-        $orderNumber = DB::table('orders')
-            ->where('id', $orderId)
-            ->value('order_number');
+                    DB::table('payments')
+                        ->where('order_id', $orderId)
+                        ->where('payment_status', 'pending')
+                        ->update([
+                            'payment_status' => 'failed',
+                            'updated_at' => now(),
+                        ]);
 
-        return redirect()
-            ->route('customer.orders.show', $orderId)
-            ->with(
-                'success',
-                'Pesanan berhasil dibuat! Nomor pesanan kamu: ' . $orderNumber
-            );
+                    DB::table('orders')
+                        ->where('id', $orderId)
+                        ->where('payment_status', 'pending')
+                        ->update([
+                            'payment_status' => 'failed',
+                            'order_status' => 'cancelled',
+                            'updated_at' => now(),
+                        ]);
+                });
+            }
+
+            return redirect()->route('checkout.index')
+                ->withInput()
+                ->with(
+                    'error',
+                    'Pembayaran belum dapat dibuat. Periksa konfigurasi Midtrans dan coba kembali.'
+                );
+        }
     }
 }

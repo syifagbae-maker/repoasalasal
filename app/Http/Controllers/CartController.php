@@ -8,9 +8,6 @@ use Illuminate\Support\Facades\DB;
 
 class CartController extends Controller
 {
-    /**
-     * Memastikan hanya customer yang dapat menggunakan keranjang.
-     */
     private function ensureCustomer(): void
     {
         abort_unless(
@@ -23,7 +20,7 @@ class CartController extends Controller
     }
 
     /**
-     * Menampilkan keranjang.
+     * Menampilkan keranjang beserta gambar produk utama.
      */
     public function index()
     {
@@ -38,29 +35,32 @@ class CartController extends Controller
 
         if ($cart) {
             $cartItems = DB::table('cart_items as ci')
-                ->join(
-                    'product_variants as pv',
-                    'pv.id',
-                    '=',
-                    'ci.product_variant_id'
-                )
-                ->join(
-                    'products as p',
-                    'p.id',
-                    '=',
-                    'pv.product_id'
-                )
+                ->join('product_variants as pv', 'pv.id', '=', 'ci.product_variant_id')
+                ->join('products as p', 'p.id', '=', 'pv.product_id')
+                ->leftJoin('brands as b', 'b.id', '=', 'p.brand_id')
                 ->where('ci.cart_id', $cart->id)
                 ->select([
                     'ci.id as cart_item_id',
                     'ci.product_variant_id',
                     'ci.quantity',
                     'pv.variant_name',
-                    'pv.sku',
+                    'pv.sku as variant_sku',
                     'pv.price as unit_price',
                     'pv.stock',
-                    DB::raw('NULL as image'),
+                    'p.id as product_id',
                     'p.name',
+                    'p.slug',
+                    'p.sku as product_sku',
+                    'b.name as brand_name',
+                ])
+                ->addSelect([
+                    'image' => DB::table('product_images as pi')
+                        ->select('pi.image')
+                        ->whereColumn('pi.product_id', 'p.id')
+                        ->orderByDesc('pi.is_primary')
+                        ->orderBy('pi.sort_order')
+                        ->orderBy('pi.id')
+                        ->limit(1),
                 ])
                 ->orderBy('ci.id')
                 ->get();
@@ -104,14 +104,8 @@ class CartController extends Controller
             $validated,
             $quantity
         ) {
-            // Ambil data produk dan kunci stok.
             $variant = DB::table('product_variants as pv')
-                ->join(
-                    'products as p',
-                    'p.id',
-                    '=',
-                    'pv.product_id'
-                )
+                ->join('products as p', 'p.id', '=', 'pv.product_id')
                 ->where('pv.id', $validated['product_variant_id'])
                 ->where('pv.is_active', 1)
                 ->where('p.is_active', 1)
@@ -119,7 +113,7 @@ class CartController extends Controller
                     'pv.id',
                     'pv.stock',
                     'pv.variant_name',
-                    'p.name',
+                    'p.name as product_name',
                 ])
                 ->lockForUpdate()
                 ->first();
@@ -131,14 +125,13 @@ class CartController extends Controller
                 ];
             }
 
-            if ($variant->stock < 1) {
+            if ((int) $variant->stock < 1) {
                 return [
                     'success' => false,
                     'message' => 'Maaf, stok produk sedang habis.',
                 ];
             }
 
-            // Cari keranjang milik customer.
             $cart = DB::table('carts')
                 ->where('user_id', Auth::id())
                 ->lockForUpdate()
@@ -154,27 +147,22 @@ class CartController extends Controller
                 $cartId = $cart->id;
             }
 
-            // Periksa apakah varian sudah ada di keranjang.
             $item = DB::table('cart_items')
                 ->where('cart_id', $cartId)
-                ->where(
-                    'product_variant_id',
-                    $variant->id
-                )
+                ->where('product_variant_id', $variant->id)
                 ->lockForUpdate()
                 ->first();
 
             $newQuantity = $quantity
                 + ($item ? (int) $item->quantity : 0);
 
-            if ($newQuantity > $variant->stock) {
+            if ($newQuantity > (int) $variant->stock) {
                 return [
                     'success' => false,
                     'message' => 'Jumlah melebihi stok yang tersedia.',
                 ];
             }
 
-            // Perbarui jumlah atau masukkan item baru.
             if ($item) {
                 DB::table('cart_items')
                     ->where('id', $item->id)
@@ -192,11 +180,10 @@ class CartController extends Controller
                 ]);
             }
 
-            // Simpan notifikasi penambahan produk.
             DB::table('notifications')->insert([
                 'user_id' => Auth::id(),
                 'title' => 'Produk ditambahkan ke keranjang',
-                'message' => $variant->name
+                'message' => $variant->product_name
                     . ' berhasil ditambahkan ke keranjang kamu.',
                 'type' => 'cart',
                 'is_read' => 0,
@@ -206,14 +193,13 @@ class CartController extends Controller
 
             return [
                 'success' => true,
-                'message' => $variant->name
+                'message' => $variant->product_name
                     . ' berhasil ditambahkan ke keranjang!',
             ];
         });
 
         if (!$result['success']) {
-            return back()
-                ->with('error', $result['message']);
+            return back()->with('error', $result['message']);
         }
 
         return redirect()
@@ -238,18 +224,8 @@ class CartController extends Controller
         ]);
 
         $item = DB::table('cart_items as ci')
-            ->join(
-                'carts as c',
-                'c.id',
-                '=',
-                'ci.cart_id'
-            )
-            ->join(
-                'product_variants as pv',
-                'pv.id',
-                '=',
-                'ci.product_variant_id'
-            )
+            ->join('carts as c', 'c.id', '=', 'ci.cart_id')
+            ->join('product_variants as pv', 'pv.id', '=', 'ci.product_variant_id')
             ->where('ci.id', $id)
             ->where('c.user_id', Auth::id())
             ->select([
@@ -268,7 +244,7 @@ class CartController extends Controller
             );
         }
 
-        if ($validated['quantity'] > $item->stock) {
+        if ((int) $validated['quantity'] > (int) $item->stock) {
             return back()->with(
                 'error',
                 'Jumlah melebihi stok yang tersedia.'
@@ -296,12 +272,7 @@ class CartController extends Controller
         $this->ensureCustomer();
 
         $item = DB::table('cart_items as ci')
-            ->join(
-                'carts as c',
-                'c.id',
-                '=',
-                'ci.cart_id'
-            )
+            ->join('carts as c', 'c.id', '=', 'ci.cart_id')
             ->where('ci.id', $id)
             ->where('c.user_id', Auth::id())
             ->select('ci.id')

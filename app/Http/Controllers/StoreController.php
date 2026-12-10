@@ -6,6 +6,40 @@ use Illuminate\Support\Facades\DB;
 
 class StoreController extends Controller
 {
+    /**
+     * Subquery gambar utama produk.
+     */
+    private function productImageSubquery()
+    {
+        return DB::table('product_images')
+            ->select('image')
+            ->whereColumn('product_images.product_id', 'products.id')
+            ->orderByDesc('is_primary')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->limit(1);
+    }
+
+    /**
+     * Query dasar produk aktif.
+     */
+    private function activeProductsQuery()
+    {
+        return DB::table('products')
+            ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')
+            ->select(
+                'products.*',
+                'brands.name as brand_name'
+            )
+            ->addSelect([
+                'image' => $this->productImageSubquery()
+            ])
+            ->where('products.is_active', 1);
+    }
+
+    /**
+     * HALAMAN UTAMA CUSTOMER.
+     */
     public function index()
     {
         $banners = DB::table('banners')
@@ -26,25 +60,13 @@ class StoreController extends Controller
             ->orderBy('name')
             ->get();
 
-        $featuredProducts = DB::table('products')
-            ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')
-            ->select(
-                'products.*',
-                'brands.name as brand_name'
-            )
-            ->where('products.is_active', 1)
+        $featuredProducts = $this->activeProductsQuery()
             ->where('products.is_featured', 1)
             ->orderByDesc('products.created_at')
             ->limit(8)
             ->get();
 
-        $newProducts = DB::table('products')
-            ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')
-            ->select(
-                'products.*',
-                'brands.name as brand_name'
-            )
-            ->where('products.is_active', 1)
+        $newProducts = $this->activeProductsQuery()
             ->orderByDesc('products.created_at')
             ->limit(8)
             ->get();
@@ -58,7 +80,7 @@ class StoreController extends Controller
     }
 
     /**
-     * Menampilkan detail satu produk pada storefront.
+     * HALAMAN DETAIL PRODUK.
      */
     public function show($id)
     {
@@ -70,6 +92,9 @@ class StoreController extends Controller
                 'brands.name as brand_name',
                 'categories.name as category_name'
             )
+            ->addSelect([
+                'image' => $this->productImageSubquery()
+            ])
             ->where('products.id', $id)
             ->where('products.is_active', 1)
             ->first();
@@ -82,16 +107,13 @@ class StoreController extends Controller
             ->orderBy('price')
             ->get();
 
-        $relatedProducts = DB::table('products')
-            ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')
-            ->select(
-                'products.*',
-                'brands.name as brand_name'
-            )
-            ->where('products.is_active', 1)
+        $relatedProducts = $this->activeProductsQuery()
             ->where('products.id', '!=', $product->id)
             ->when($product->category_id, function ($query) use ($product) {
-                $query->where('products.category_id', $product->category_id);
+                $query->where(
+                    'products.category_id',
+                    $product->category_id
+                );
             })
             ->orderByDesc('products.is_featured')
             ->orderByDesc('products.created_at')
@@ -102,6 +124,82 @@ class StoreController extends Controller
             'product',
             'relatedProducts',
             'variants'
+        ));
+    }
+
+    /**
+     * HALAMAN KATEGORI: MAKEUP / SKINCARE.
+     */
+    public function category($id)
+    {
+        $category = DB::table('categories')
+            ->where('id', $id)
+            ->where('is_active', 1)
+            ->first();
+
+        abort_if(!$category, 404);
+
+        $products = $this->activeProductsQuery()
+            ->where('products.category_id', $category->id)
+            ->orderByDesc('products.created_at')
+            ->paginate(12)
+            ->withQueryString();
+
+        $categories = DB::table('categories')
+            ->where('is_active', 1)
+            ->orderBy('name')
+            ->get();
+
+        return view('store.catalog.category', compact(
+            'category',
+            'products',
+            'categories'
+        ));
+    }
+
+    /**
+     * DAFTAR SEMUA BRAND.
+     */
+    public function brands()
+    {
+        $brands = DB::table('brands')
+            ->where('is_active', 1)
+            ->orderBy('name')
+            ->orderBy('id')
+            ->get()
+            ->map(function ($brand) {
+                $brand->product_count = DB::table('products')
+                    ->where('brand_id', $brand->id)
+                    ->where('is_active', 1)
+                    ->count();
+
+                return $brand;
+            });
+
+        return view('store.brands.index', compact('brands'));
+    }
+
+    /**
+     * HALAMAN PRODUK BERDASARKAN BRAND.
+     */
+    public function brand($slug)
+    {
+        $brand = DB::table('brands')
+            ->where('slug', $slug)
+            ->where('is_active', 1)
+            ->first();
+
+        abort_if(!$brand, 404);
+
+        $products = $this->activeProductsQuery()
+            ->where('products.brand_id', $brand->id)
+            ->orderByDesc('products.created_at')
+            ->paginate(12)
+            ->withQueryString();
+
+        return view('store.brands.show', compact(
+            'brand',
+            'products'
         ));
     }
 }

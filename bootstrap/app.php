@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Foundation\Application;
@@ -12,13 +13,46 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-    $middleware->alias([
-        'role' => \App\Http\Middleware\RoleMiddleware::class,
-    ]);
-})
 
-    ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+        /*
+        |--------------------------------------------------------------------------
+        | Middleware Alias
+        |--------------------------------------------------------------------------
+        */
+
+        $middleware->alias([
+            'role' => \App\Http\Middleware\RoleMiddleware::class,
+        ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | CSRF Exceptions
+        |--------------------------------------------------------------------------
+        |
+        | Midtrans mengirim notifikasi pembayaran langsung ke aplikasi.
+        | Endpoint notifikasi tidak menggunakan CSRF token browser.
+        |
+        */
+
+        $middleware->validateCsrfTokens(
+            except: [
+                'midtrans/notification',
+            ]
         );
-    })->create();
+
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+
+        /*
+        |--------------------------------------------------------------------------
+        | JSON Exception Response
+        |--------------------------------------------------------------------------
+        */
+
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request) =>
+                $request->is('api/*') || $request->expectsJson(),
+        );
+
+    })
+    ->create();

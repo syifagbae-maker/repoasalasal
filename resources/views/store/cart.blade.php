@@ -6,449 +6,729 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Keranjang Belanja | VELORA</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800;900&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
+        :root {
+            --pink: #d9277e;
+            --pink-dark: #a9145c;
+            --pink-soft: #fff1f7;
+            --text: #352b33;
+            --muted: #81757e;
+            --border: #eee2e9;
+            --white: #ffffff;
+            --font: 'DM Sans', sans-serif;
+        }
+
         * {
-            margin: 0;
-            padding: 0;
             box-sizing: border-box;
         }
 
         body {
-            font-family: 'Nunito Sans', sans-serif;
-            color: #40313d;
-            background: linear-gradient(145deg, #fff3f8, #fbedf4, #fff8fb);
-            min-height: 100vh;
+            margin: 0;
+            background: #fff8fb;
+            color: var(--text);
+            font-family: var(--font);
+            font-size: 14px;
         }
 
         a {
-            text-decoration: none;
             color: inherit;
+            text-decoration: none;
         }
 
-        button {
-            font-family: inherit;
+        button, input {
+            font: inherit;
         }
 
-        .top-bar {
-            background: linear-gradient(90deg, #df8bad, #e9a3bd);
+        /* HEADER */
+        .topbar {
+            padding: 10px 15px;
+            background: #a9145c;
             color: white;
             text-align: center;
-            padding: 10px;
             font-size: 11px;
-            font-weight: 900;
-            letter-spacing: 1px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
         }
 
         .header {
-            background: #fffafdee;
-            border-bottom: 1px solid #f0dce6;
+            background: white;
+            border-bottom: 1px solid var(--border);
         }
 
-        .header-content {
-            max-width: 1150px;
+        .header-inner {
+            max-width: 1240px;
+            min-height: 92px;
             margin: auto;
-            padding: 18px 22px;
+            padding: 15px 25px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
         }
 
         .logo {
-            font-family: 'Playfair Display', serif;
-            font-size: 31px;
-            font-weight: 700;
-            color: #d9438e;
-            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            color: var(--pink-dark);
         }
 
-        .logo small {
+        .logo-star {
+            font-size: 35px;
+        }
+
+        .logo-name {
             display: block;
-            text-align: center;
-            font-family: 'Nunito Sans', sans-serif;
-            font-size: 8px;
-            letter-spacing: 4px;
-            color: #a66b89;
+            font-family: 'Playfair Display', serif;
+            font-size: 34px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            line-height: 1;
         }
 
-        .back-link {
-            color: #bd3d81;
+        .logo-caption {
+            display: block;
+            margin-top: 7px;
+            color: #927d89;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 3px;
+        }
+
+        .header-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 12px 17px;
+            border: 1px solid #ead0dd;
+            border-radius: 30px;
+            color: var(--pink-dark);
             font-size: 13px;
-            font-weight: 900;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .header-link:hover {
+            background: var(--pink-soft);
+            border-color: #dca6c1;
+        }
+
+        /* PAGE */
+        .page {
+            min-height: calc(100vh - 130px);
+            padding: 38px 24px 65px;
+            background:
+                radial-gradient(ellipse at 5% 5%, rgba(246, 202, 222, .4), transparent 36%),
+                #fff6fa;
         }
 
         .container {
-            max-width: 1150px;
-            margin: 38px auto 65px;
-            padding: 0 20px;
+            max-width: 1240px;
+            margin: auto;
         }
 
-        .eyebrow {
-            color: #bd4b88;
-            font-size: 10px;
-            font-weight: 900;
-            letter-spacing: 2px;
-        }
-
-        h1 {
-            font-size: 30px;
-            margin: 7px 0 25px;
-            color: #3c2e39;
-        }
-
-        .alert {
-            padding: 13px 16px;
-            margin-bottom: 16px;
-            border-radius: 9px;
-            background: #fff0f5;
-            color: #a92f6b;
-            font-size: 13px;
-        }
-
-        .velora-toast {
-            position: fixed;
-            top: 22px;
-            right: 22px;
-            z-index: 99999;
-            width: min(390px, calc(100vw - 32px));
-            padding: 16px 19px;
-            border-radius: 13px;
-            background: #fff;
-            border: 1px solid #f0c9dc;
-            box-shadow: 0 12px 35px rgba(105, 47, 79, .18);
-            color: #9f2865;
-            font-size: 13px;
-            font-weight: 800;
-            line-height: 1.55;
+        .breadcrumb {
             display: flex;
-            align-items: flex-start;
+            align-items: center;
             gap: 10px;
-            animation: veloraToastIn .25s ease-out;
+            margin-bottom: 22px;
+            color: #8d8089;
+            font-size: 12px;
         }
 
-        .velora-toast.error {
-            color: #a83245;
-            border-color: #f0c3ca;
-            background: #fff8f8;
+        .breadcrumb a:hover,
+        .breadcrumb .current {
+            color: var(--pink-dark);
         }
 
-        .velora-toast .toast-icon {
-            font-size: 18px;
-            line-height: 1;
+        .breadcrumb .current {
+            font-weight: 700;
         }
 
-        .velora-toast .toast-close {
-            margin-left: auto;
-            border: 0;
-            background: transparent;
-            color: inherit;
-            font-size: 18px;
-            cursor: pointer;
-            line-height: 1;
+        .heading-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 28px;
         }
 
-        @keyframes veloraToastIn {
-            from { opacity: 0; transform: translateY(-8px); }
-            to { opacity: 1; transform: translateY(0); }
+        .heading-kicker {
+            margin-bottom: 8px;
+            color: var(--pink-dark);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
         }
 
-        @media (max-width: 520px) {
-            .velora-toast {
-                top: 12px;
-                right: 12px;
-                width: calc(100vw - 24px);
-            }
+        .page-title {
+            margin: 0;
+            color: #382b35;
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(34px, 4vw, 42px);
+            font-weight: 700;
+            line-height: 1.2;
         }
 
+        .page-description {
+            margin: 10px 0 0;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            flex-shrink: 0;
+            padding: 12px 18px;
+            border: 1px solid #e7c6d7;
+            border-radius: 30px;
+            background: white;
+            color: var(--pink-dark);
+            font-size: 13px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .back-button:hover {
+            background: var(--pink-dark);
+            border-color: var(--pink-dark);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        /* LAYOUT */
         .cart-layout {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) 330px;
-            gap: 22px;
+            grid-template-columns: minmax(0, 1fr) 355px;
+            gap: 24px;
             align-items: start;
         }
 
         .panel {
-            background: #ffffffed;
-            border: 1px solid #f0dce6;
-            border-radius: 15px;
             overflow: hidden;
-            box-shadow: 0 8px 24px #70415b0d;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: white;
+            box-shadow: 0 8px 26px rgba(91, 40, 66, .05);
         }
 
-        .panel-title {
-            padding: 19px 21px;
-            border-bottom: 1px solid #f3e5ec;
-            font-size: 15px;
-            font-weight: 900;
+        .panel-header {
+            min-height: 68px;
+            padding: 18px 23px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
         }
 
+        .panel-heading {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin: 0;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .panel-heading i {
+            color: var(--pink);
+            font-size: 19px;
+        }
+
+        .count-pill {
+            min-width: 31px;
+            height: 31px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 9px;
+            border-radius: 30px;
+            background: #fbe8f1;
+            color: var(--pink-dark);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        /* PRODUCT */
         .cart-item {
             display: grid;
-            grid-template-columns: 95px minmax(0, 1fr) auto;
-            gap: 16px;
+            grid-template-columns: 118px minmax(0, 1fr) auto;
             align-items: center;
-            padding: 18px 20px;
-            border-bottom: 1px solid #f4e8ee;
+            gap: 20px;
+            padding: 23px;
+            border-bottom: 1px solid #f0e7ec;
         }
 
         .cart-item:last-child {
-            border-bottom: none;
+            border-bottom: 0;
         }
 
-        .product-image {
-            width: 95px;
-            height: 105px;
-            border-radius: 11px;
-            background: linear-gradient(145deg, #fff4f9, #f7e5ef);
+        .cart-item:hover {
+            background: #fffafd;
+        }
+
+        .image-frame {
+            width: 118px;
+            height: 130px;
             display: flex;
             align-items: center;
             justify-content: center;
             overflow: hidden;
-            color: #dc80ad;
-            font-size: 30px;
+            border: 1px solid #f0dce6;
+            border-radius: 14px;
+            background: #fff6fa;
         }
 
-        .product-image img {
+        .product-image {
             width: 100%;
             height: 100%;
+            padding: 6px;
             object-fit: contain;
-            padding: 7px;
+        }
+
+        .image-fallback {
+            color: #d95b98;
+            font-size: 32px;
+        }
+
+        .product-info {
+            min-width: 0;
         }
 
         .product-name {
-            font-size: 14px;
-            font-weight: 900;
-            color: #423440;
-            margin: 5px 0;
+            margin: 0 0 7px;
+            color: #382d36;
+            font-size: 16px;
+            line-height: 1.45;
+            font-weight: 800;
         }
 
-        .product-variant {
-            color: #897a85;
+        .product-brand {
+            margin-bottom: 7px;
+            color: #bd3b7c;
             font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .product-detail {
+            margin-bottom: 11px;
+            color: #827680;
+            font-size: 12px;
+            line-height: 1.5;
         }
 
         .product-price {
-            color: #c93681;
-            font-size: 15px;
-            font-weight: 900;
-            margin-top: 7px;
+            color: var(--pink-dark);
+            font-size: 19px;
+            font-weight: 800;
         }
 
-        .quantity-control {
-            display: flex;
-            align-items: center;
-            margin-top: 11px;
+        .quantity-form {
+            margin-top: 12px;
+        }
+
+        .quantity-box {
             width: fit-content;
-            border: 1px solid #e9cada;
-            border-radius: 7px;
+            height: 38px;
+            display: inline-flex;
+            align-items: center;
             overflow: hidden;
-            background: white;
+            border: 1px solid #e7cbd9;
+            border-radius: 9px;
+            background: #fff9fc;
         }
 
-        .quantity-control form {
-            display: flex;
-            margin: 0;
-        }
-
-        .quantity-control button {
-            width: 31px;
-            height: 30px;
-            border: none;
-            background: #fff0f6;
-            color: #bd3d81;
+        .quantity-box button {
+            width: 38px;
+            height: 38px;
+            border: 0;
+            background: transparent;
+            color: var(--pink-dark);
             font-size: 18px;
+            font-weight: 700;
             cursor: pointer;
         }
 
-        .quantity-control button:hover {
-            background: #f9dce9;
+        .quantity-box button:hover {
+            background: #fbe7f1;
         }
 
-        .quantity-control input {
-            width: 38px;
-            height: 30px;
-            border: none;
+        .quantity-box input {
+            width: 40px;
+            height: 38px;
+            padding: 0;
+            border: 0;
+            outline: none;
+            background: white;
+            color: #44343f;
             text-align: center;
-            font-weight: 900;
-            color: #493744;
-            background: #fff;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .remove-form {
+            margin-top: 9px;
         }
 
         .remove-button {
-            border: none;
-            background: none;
-            color: #b17c96;
-            font-size: 11px;
-            font-weight: 800;
-            margin-top: 9px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 3px 0;
+            border: 0;
+            background: transparent;
+            color: #8f828a;
+            font-size: 12px;
+            font-weight: 600;
             cursor: pointer;
         }
 
         .remove-button:hover {
-            color: #d9438e;
+            color: #c51c68;
         }
 
         .item-total {
-            text-align: right;
-            font-size: 14px;
-            font-weight: 900;
+            align-self: center;
+            color: #3b2b37;
+            font-size: 15px;
+            font-weight: 800;
             white-space: nowrap;
         }
 
+        /* SUMMARY */
         .summary {
-            padding: 21px;
+            position: sticky;
+            top: 20px;
+            padding: 24px;
         }
 
-        .summary h2 {
-            font-size: 17px;
-            margin-bottom: 20px;
+        .summary-label {
+            margin-bottom: 8px;
+            color: var(--pink-dark);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .summary-title {
+            margin: 0 0 24px;
+            color: #382b35;
+            font-family: 'Playfair Display', serif;
+            font-size: 25px;
+            font-weight: 700;
         }
 
         .summary-row {
             display: flex;
             justify-content: space-between;
+            align-items: flex-start;
             gap: 12px;
-            margin: 14px 0;
+            margin: 16px 0;
+            color: #81757e;
             font-size: 13px;
-            color: #796b76;
+            line-height: 1.5;
         }
 
-        .summary-total {
-            border-top: 1px solid #f0dce6;
-            padding-top: 17px;
-            margin-top: 18px;
-            font-size: 16px;
-            font-weight: 900;
-            color: #3c2e39;
+        .summary-row strong {
+            color: #44343f;
+            font-size: 13px;
+            text-align: right;
         }
 
-        .summary-total strong {
-            color: #c93681;
+        .summary-rule {
+            margin: 21px 0;
+            border: 0;
+            border-top: 1px solid var(--border);
         }
 
-        /* CHECKOUT BUTTON */
+        .total-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .total-label {
+            color: #493642;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .total-amount {
+            color: var(--pink-dark);
+            font-size: 23px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
         .checkout-button {
-            display: block;
             width: 100%;
-            margin-top: 22px;
-            padding: 14px;
-            text-align: center;
-            border: none;
-            border-radius: 9px;
-            background: linear-gradient(100deg, #df3e8b, #c62c7b);
+            min-height: 54px;
+            margin-top: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: 0;
+            border-radius: 11px;
+            background: linear-gradient(105deg, #d9277e, #a9145c);
             color: white;
             font-size: 13px;
-            font-weight: 900;
+            font-weight: 800;
             cursor: pointer;
-            transition: .2s ease;
+            box-shadow: 0 8px 18px rgba(169,20,92,.17);
+            transition: .2s;
         }
 
         .checkout-button:hover {
-            background: linear-gradient(100deg, #c93681, #ad236b);
-            transform: translateY(-1px);
-            box-shadow: 0 5px 14px #c9368133;
+            transform: translateY(-2px);
+            box-shadow: 0 11px 22px rgba(169,20,92,.25);
         }
 
-        .continue-link {
+        .summary-back {
             display: block;
-            margin-top: 15px;
+            margin-top: 17px;
+            color: var(--pink-dark);
             text-align: center;
-            color: #bd3d81;
             font-size: 12px;
-            font-weight: 900;
+            font-weight: 700;
         }
 
-        .continue-link:hover {
-            color: #d9438e;
+        .summary-back:hover {
             text-decoration: underline;
         }
 
-        .summary-note {
-            margin-top: 13px;
-            color: #9a8994;
+        .secure-box {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-top: 22px;
+            padding: 14px;
+            border-radius: 10px;
+            background: #fff4f8;
+            color: #81757e;
             font-size: 11px;
-            line-height: 1.6;
-            text-align: center;
+            line-height: 1.7;
         }
 
-        .empty-cart {
-            padding: 60px 20px;
+        .secure-box i {
+            flex-shrink: 0;
+            color: #b52b70;
+            font-size: 16px;
+        }
+
+        /* BENEFITS */
+        .benefits {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 13px;
+            margin-top: 22px;
+        }
+
+        .benefit {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            background: white;
+        }
+
+        .benefit-icon {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: #fbe9f1;
+            color: var(--pink-dark);
+            font-size: 17px;
+        }
+
+        .benefit strong {
+            display: block;
+            margin-bottom: 4px;
+            color: #483540;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .benefit span {
+            display: block;
+            color: #81757e;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        /* EMPTY CART */
+        .empty-state {
+            padding: 65px 25px;
             text-align: center;
         }
 
         .empty-icon {
-            font-size: 48px;
-            color: #dc80ad;
+            width: 85px;
+            height: 85px;
+            margin: 0 auto 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 24px;
+            background: #fbe9f1;
+            color: #c04483;
+            font-size: 35px;
         }
 
-        .empty-cart h2 {
-            margin: 14px 0 7px;
-            font-size: 21px;
+        .empty-state h2 {
+            margin: 0 0 12px;
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
         }
 
-        .empty-cart p {
-            margin-bottom: 22px;
-            color: #81727d;
-            font-size: 13px;
+        .empty-state p {
+            max-width: 400px;
+            margin: 0 auto 24px;
+            color: #81757e;
+            font-size: 14px;
+            line-height: 1.7;
         }
 
-        .shop-button {
-            display: inline-block;
-            padding: 12px 25px;
-            border-radius: 25px;
-            background: #d9438e;
+        .empty-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 14px 23px;
+            border-radius: 30px;
+            background: var(--pink-dark);
             color: white;
-            font-size: 12px;
-            font-weight: 900;
+            font-size: 13px;
+            font-weight: 800;
+            transition: .2s;
         }
 
-        footer {
-            background: #55394e;
-            color: #ead9e3;
-            text-align: center;
-            padding: 22px;
-            font-size: 11px;
+        .empty-button:hover {
+            background: var(--pink);
         }
 
-        @media (max-width: 800px) {
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
             .cart-layout {
                 grid-template-columns: 1fr;
             }
+
+            .summary {
+                position: static;
+            }
         }
 
-        @media (max-width: 520px) {
-            .container {
-                margin-top: 25px;
-                padding: 0 13px;
+        @media (max-width: 600px) {
+            body {
+                font-size: 14px;
             }
 
-            h1 {
-                font-size: 25px;
+            .header-inner {
+                min-height: 78px;
+                padding: 12px 16px;
+            }
+
+            .logo-name {
+                font-size: 27px;
+            }
+
+            .logo-star {
+                font-size: 29px;
+            }
+
+            .logo-caption {
+                font-size: 8px;
+                letter-spacing: 2px;
+            }
+
+            .header-link {
+                padding: 10px 12px;
+                font-size: 11px;
+            }
+
+            .page {
+                padding: 25px 13px 45px;
+            }
+
+            .heading-row {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .page-title {
+                font-size: 35px;
+            }
+
+            .page-description {
+                font-size: 13px;
+            }
+
+            .back-button {
+                padding: 10px 15px;
+                font-size: 12px;
             }
 
             .cart-item {
-                grid-template-columns: 75px minmax(0, 1fr);
-                gap: 12px;
-                padding: 14px;
+                grid-template-columns: 90px minmax(0, 1fr);
+                gap: 13px;
+                padding: 17px 13px;
             }
 
-            .product-image {
-                width: 75px;
-                height: 88px;
+            .image-frame {
+                width: 90px;
+                height: 108px;
+            }
+
+            .product-name {
+                font-size: 14px;
+            }
+
+            .product-brand,
+            .product-detail {
+                font-size: 11px;
+            }
+
+            .product-price {
+                font-size: 17px;
             }
 
             .item-total {
                 grid-column: 2;
-                text-align: left;
+                justify-self: start;
+                margin-top: -3px;
+                font-size: 13px;
             }
 
-            .logo {
-                font-size: 25px;
+            .panel-header {
+                padding: 16px;
             }
 
-            .header-content {
-                padding: 15px;
+            .panel-heading {
+                font-size: 14px;
+            }
+
+            .summary {
+                padding: 21px 17px;
+            }
+
+            .benefits {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -456,306 +736,281 @@
 
 <body>
 
-    <!-- TOP BAR -->
-    <div class="top-bar">
-        ✦ VELORA BEAUTY — YOUR BEAUTY, YOUR WAY ✦
+    <div class="topbar">
+        VELORA BEAUTY &nbsp; · &nbsp; BEAUTY & CARE
     </div>
 
-    <!-- HEADER -->
     <header class="header">
-        <div class="header-content">
-
+        <div class="header-inner">
             <a href="{{ route('home') }}" class="logo">
-                ✦ VELORA
-                <small>BEAUTY & CARE</small>
+                <span class="logo-star">✦</span>
+                <span>
+                    <span class="logo-name">VELORA</span>
+                    <span class="logo-caption">BEAUTY &amp; CARE</span>
+                </span>
             </a>
 
-            <a href="{{ route('home') }}" class="back-link">
-                ← Lanjut Belanja
+            <a href="{{ route('home') }}" class="header-link">
+                <i class="bi bi-arrow-left"></i>
+                Kembali Belanja
             </a>
-
         </div>
     </header>
 
-    <!-- MAIN CONTENT -->
-    <main class="container">
+    <main class="page">
+        <div class="container">
 
-        <div class="eyebrow">YOUR SHOPPING BAG</div>
-
-        <h1>Keranjang Belanja ♡</h1>
-
-        <!-- PESAN BERHASIL / GAGAL -->
-        @php
-            $cartSuccessMessage = session('success') ?? session('cart_success');
-            $cartErrorMessage = session('error') ?? session('cart_error');
-        @endphp
-
-        @if($cartSuccessMessage)
-            <div class="alert" role="status">
-                {{ $cartSuccessMessage }}
+            <div class="breadcrumb">
+                <a href="{{ route('home') }}">Beranda</a>
+                <i class="bi bi-chevron-right"></i>
+                <span class="current">Keranjang Belanja</span>
             </div>
 
-            <div class="velora-toast" id="velora-cart-toast" role="status" aria-live="polite">
-                <span class="toast-icon">♡</span>
-                <span>{{ $cartSuccessMessage }}</span>
-                <button type="button" class="toast-close" aria-label="Tutup notifikasi"
-                    onclick="document.getElementById('velora-cart-toast')?.remove()">×</button>
-            </div>
-        @endif
+            <div class="heading-row">
+                <div>
+                    <div class="heading-kicker">KERANJANG BELANJA</div>
+                    <h1 class="page-title">Keranjang Belanja</h1>
+                    <p class="page-description">
+                        Periksa produk pilihanmu sebelum melanjutkan pesanan.
+                    </p>
+                </div>
 
-        @if($cartErrorMessage)
-            <div class="alert" role="alert">
-                {{ $cartErrorMessage }}
-            </div>
-
-            <div class="velora-toast error" id="velora-cart-toast" role="alert" aria-live="assertive">
-                <span class="toast-icon">!</span>
-                <span>{{ $cartErrorMessage }}</span>
-                <button type="button" class="toast-close" aria-label="Tutup notifikasi"
-                    onclick="document.getElementById('velora-cart-toast')?.remove()">×</button>
-            </div>
-        @endif
-
-        @if($errors->any())
-            <div class="alert" role="alert">
-                @foreach($errors->all() as $error)
-                    <div>{{ $error }}</div>
-                @endforeach
+                <a href="{{ route('home') }}" class="back-button">
+                    <i class="bi bi-arrow-left"></i>
+                    Lanjut memilih produk
+                </a>
             </div>
 
-            <div class="velora-toast error" id="velora-cart-toast" role="alert" aria-live="assertive">
-                <span class="toast-icon">!</span>
-                <span>
-                    @foreach($errors->all() as $error)
-                        {{ $error }}@if(!$loop->last) · @endif
-                    @endforeach
-                </span>
-                <button type="button" class="toast-close" aria-label="Tutup notifikasi"
-                    onclick="document.getElementById('velora-cart-toast')?.remove()">×</button>
-            </div>
-        @endif
+            @if(isset($cartItems) && $cartItems->count() > 0)
 
-        @if($cartItems->count() > 0)
+                <div class="cart-layout">
 
-            <div class="cart-layout">
+                    <section class="panel">
+                        <div class="panel-header">
+                            <h2 class="panel-heading">
+                                <i class="bi bi-bag"></i>
+                                Produk dalam keranjang
+                            </h2>
 
-                <!-- PRODUCT LIST -->
-                <section class="panel">
+                            <span class="count-pill">
+                                {{ $cartItems->sum('quantity') }}
+                            </span>
+                        </div>
 
-                    <div class="panel-title">
-                        Produk Pilihanmu ({{ $cartItems->count() }})
-                    </div>
+                        @foreach($cartItems as $item)
+                            <article class="cart-item">
 
-                    @foreach($cartItems as $item)
-
-                        <article class="cart-item">
-
-                            <!-- PRODUCT IMAGE -->
-                            <div class="product-image">
-
-                                @if($item->image)
-                                    <img
-                                        src="{{ asset('storage/' . $item->image) }}"
-                                        alt="{{ $item->name }}"
-                                    >
-                                @else
-                                    ♡
-                                @endif
-
-                            </div>
-
-                            <!-- PRODUCT INFORMATION -->
-                            <div>
-
-                                <div class="product-name">
-                                    {{ $item->name }}
+                                <div class="image-frame">
+                                    @if(!empty($item->image))
+                                        <img
+                                            src="{{ asset('storage/' . ltrim($item->image, '/')) }}"
+                                            alt="{{ $item->name }}"
+                                            class="product-image"
+                                            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+                                        >
+                                        <i class="bi bi-image image-fallback" style="display:none;"></i>
+                                    @else
+                                        <i class="bi bi-image image-fallback"></i>
+                                    @endif
                                 </div>
 
-                                <div class="product-variant">
-                                    {{ $item->variant_name }}
-                                    · SKU {{ $item->sku }}
-                                </div>
+                                <div class="product-info">
+                                    <h3 class="product-name">{{ $item->name }}</h3>
 
-                                <div class="product-price">
-                                    Rp {{ number_format($item->unit_price, 0, ',', '.') }}
-                                </div>
+                                    @if(!empty($item->brand_name))
+                                        <div class="product-brand">{{ $item->brand_name }}</div>
+                                    @endif
 
-                                <!-- QUANTITY -->
-                                <div class="quantity-control">
+                                    <div class="product-detail">
+                                        {{ $item->variant_name ?? 'Varian reguler' }}
+                                        @if(!empty($item->variant_sku))
+                                            &nbsp;·&nbsp; SKU {{ $item->variant_sku }}
+                                        @elseif(!empty($item->sku))
+                                            &nbsp;·&nbsp; SKU {{ $item->sku }}
+                                        @endif
+                                    </div>
 
-                                    <!-- DECREASE -->
+                                    <div class="product-price">
+                                        Rp {{ number_format($item->unit_price, 0, ',', '.') }}
+                                    </div>
+
                                     <form
-                                        method="POST"
                                         action="{{ route('cart.update', $item->cart_item_id) }}"
+                                        method="POST"
+                                        class="quantity-form"
                                     >
                                         @csrf
                                         @method('PATCH')
 
-                                        <input
-                                            type="hidden"
-                                            name="quantity"
-                                            value="{{ max(1, (int)$item->quantity - 1) }}"
-                                        >
+                                        <div class="quantity-box">
+                                            <button type="button" onclick="changeQuantity(this, -1)" aria-label="Kurangi jumlah">−</button>
 
-                                        <button type="submit" aria-label="Kurangi jumlah">−</button>
+                                            <input
+                                                type="number"
+                                                name="quantity"
+                                                value="{{ $item->quantity }}"
+                                                min="1"
+                                                max="{{ $item->stock }}"
+                                                readonly
+                                            >
+
+                                            <button type="button" onclick="changeQuantity(this, 1)" aria-label="Tambah jumlah">+</button>
+                                        </div>
                                     </form>
 
-                                    <input
-                                        type="text"
-                                        value="{{ $item->quantity }}"
-                                        readonly
-                                        aria-label="Jumlah produk"
-                                    >
-
-                                    <!-- INCREASE -->
                                     <form
+                                        action="{{ route('cart.remove', $item->cart_item_id) }}"
                                         method="POST"
-                                        action="{{ route('cart.update', $item->cart_item_id) }}"
+                                        class="remove-form"
+                                        onsubmit="return confirm('Hapus produk ini dari keranjang?')"
                                     >
                                         @csrf
-                                        @method('PATCH')
+                                        @method('DELETE')
 
-                                        <input
-                                            type="hidden"
-                                            name="quantity"
-                                            value="{{ (int)$item->quantity + 1 }}"
-                                        >
-
-                                        <button type="submit" aria-label="Tambah jumlah">+</button>
+                                        <button type="submit" class="remove-button">
+                                            <i class="bi bi-trash3"></i>
+                                            Hapus produk
+                                        </button>
                                     </form>
-
                                 </div>
 
-                                <!-- REMOVE PRODUCT -->
-                                <form
-                                    method="POST"
-                                    action="{{ route('cart.remove', $item->cart_item_id) }}"
-                                >
-                                    @csrf
-                                    @method('DELETE')
+                                <div class="item-total">
+                                    Rp {{ number_format($item->unit_price * $item->quantity, 0, ',', '.') }}
+                                </div>
 
-                                    <button
-                                        type="submit"
-                                        class="remove-button"
-                                        onclick="return confirm('Hapus produk ini dari keranjang?')"
-                                    >
-                                        Hapus produk
-                                    </button>
-                                </form>
+                            </article>
+                        @endforeach
+                    </section>
 
-                            </div>
+                    <aside class="panel summary">
+                        <div class="summary-label">RINGKASAN PESANAN</div>
+                        <h2 class="summary-title">Detail Belanja</h2>
 
-                            <!-- TOTAL PRICE -->
-                            <div class="item-total">
-                                Rp {{ number_format($item->unit_price * $item->quantity, 0, ',', '.') }}
-                            </div>
-
-                        </article>
-
-                    @endforeach
-
-                </section>
-
-                <!-- ORDER SUMMARY -->
-                <aside class="panel">
-
-                    <div class="summary">
-
-                        <h2>Ringkasan Belanja</h2>
+                        <div class="summary-row">
+                            <span>Jumlah produk</span>
+                            <strong>{{ $cartItems->sum('quantity') }} item</strong>
+                        </div>
 
                         <div class="summary-row">
                             <span>Subtotal produk</span>
-
-                            <strong>
-                                Rp {{ number_format($subtotal, 0, ',', '.') }}
-                            </strong>
+                            <strong>Rp {{ number_format($subtotal, 0, ',', '.') }}</strong>
                         </div>
 
                         <div class="summary-row">
                             <span>Ongkos kirim</span>
-                            <span>Dihitung saat checkout</span>
+                            <strong>Dihitung saat checkout</strong>
                         </div>
 
-                        <div class="summary-row summary-total">
-                            <span>Total sementara</span>
+                        <hr class="summary-rule">
 
-                            <strong>
+                        <div class="total-row">
+                            <span class="total-label">Total sementara</span>
+                            <span class="total-amount">
                                 Rp {{ number_format($subtotal, 0, ',', '.') }}
-                            </strong>
+                            </span>
                         </div>
 
-                        <!-- CHECKOUT BUTTON -->
-                        <a
-                            href="{{ route('checkout.index') }}"
-                            class="checkout-button"
-                        >
-                            CHECKOUT
+                        <a href="{{ route('checkout.index') }}">
+                            <button type="button" class="checkout-button">
+                                <i class="bi bi-lock-fill"></i>
+                                Lanjut ke checkout
+                                <i class="bi bi-arrow-right"></i>
+                            </button>
                         </a>
 
-                        <!-- CONTINUE SHOPPING -->
-                        <a
-                            href="{{ route('home') }}"
-                            class="continue-link"
-                        >
-                            ← LANJUT BELANJA
+                        <a href="{{ route('home') }}" class="summary-back">
+                            <i class="bi bi-arrow-left"></i>
+                            Lanjut belanja
                         </a>
 
-                        <p class="summary-note">
-                            Lanjutkan ke checkout untuk mengisi alamat
-                            dan informasi pengiriman pesananmu.
-                        </p>
+                        <div class="secure-box">
+                            <i class="bi bi-shield-check"></i>
+                            <span>
+                                Periksa kembali pesananmu. Ongkos kirim dan
+                                detail pengiriman akan dihitung pada tahap checkout.
+                            </span>
+                        </div>
+                    </aside>
 
+                </div>
+
+                <div class="benefits">
+                    <div class="benefit">
+                        <div class="benefit-icon">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <div>
+                            <strong>Belanja nyaman</strong>
+                            <span>Pesanan tersimpan di keranjang.</span>
+                        </div>
                     </div>
 
-                </aside>
+                    <div class="benefit">
+                        <div class="benefit-icon">
+                            <i class="bi bi-box-seam"></i>
+                        </div>
+                        <div>
+                            <strong>Produk pilihan</strong>
+                            <span>Temukan kebutuhan beauty-mu.</span>
+                        </div>
+                    </div>
 
-            </div>
+                    <div class="benefit">
+                        <div class="benefit-icon">
+                            <i class="bi bi-bag-check"></i>
+                        </div>
+                        <div>
+                            <strong>Siap checkout</strong>
+                            <span>Lanjutkan pesanan dengan mudah.</span>
+                        </div>
+                    </div>
+                </div>
 
-        @else
+            @else
 
-            <!-- EMPTY CART -->
-            <section class="panel empty-cart">
+                <section class="panel">
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="bi bi-bag"></i>
+                        </div>
 
-                <div class="empty-icon">♡</div>
+                        <h2>Keranjang masih kosong</h2>
 
-                <h2>Keranjangmu masih kosong</h2>
+                        <p>
+                            Kamu belum menambahkan produk ke keranjang.
+                            Yuk, lihat koleksi VELORA dan temukan produk favoritmu.
+                        </p>
 
-                <p>
-                    Yuk, temukan beauty essentials favoritmu di VELORA.
-                </p>
+                        <a href="{{ route('home') }}" class="empty-button">
+                            <i class="bi bi-arrow-left"></i>
+                            Mulai belanja
+                        </a>
+                    </div>
+                </section>
 
-                <a href="{{ route('home') }}" class="shop-button">
-                    MULAI BELANJA
-                </a>
+            @endif
 
-            </section>
-
-        @endif
-
+        </div>
     </main>
 
-    <!-- FOOTER -->
-    <footer>
-        © {{ date('Y') }} VELORA Beauty & Care.
-        Discover your beauty, define your confidence.
-    </footer>
-
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const toast = document.getElementById('velora-cart-toast');
+        function changeQuantity(button, amount) {
+            const form = button.closest('.quantity-form');
+            const input = form.querySelector('input[name="quantity"]');
 
-            if (toast) {
-                window.setTimeout(function () {
-                    toast.style.transition = 'opacity .35s ease, transform .35s ease';
-                    toast.style.opacity = '0';
-                    toast.style.transform = 'translateY(-8px)';
+            const current = parseInt(input.value, 10) || 1;
+            const min = parseInt(input.min, 10) || 1;
+            const max = parseInt(input.max, 10) || 999999;
 
-                    window.setTimeout(function () {
-                        toast.remove();
-                    }, 380);
-                }, 4500);
+            const next = Math.min(max, Math.max(min, current + amount));
+
+            if (next === current) {
+                return;
             }
-        });
+
+            input.value = next;
+            form.submit();
+        }
     </script>
 
 </body>

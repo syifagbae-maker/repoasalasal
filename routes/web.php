@@ -9,6 +9,7 @@ use App\Http\Controllers\StoreController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CustomerOrderController;
+use App\Http\Controllers\MidtransNotificationController;
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProductController;
@@ -17,11 +18,22 @@ use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\ShipmentController;
+use App\Http\Controllers\Admin\ReturnController;
+
+use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\ReviewController;
+use App\Http\Controllers\Admin\InventoryController;
+use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
+use App\Http\Controllers\Admin\CouponController;
+use App\Http\Controllers\Admin\FlashSaleController;
 
 
-// ==================================================
-// HALAMAN UTAMA CUSTOMER
-// ==================================================
+/*
+|--------------------------------------------------------------------------
+| HALAMAN UTAMA CUSTOMER
+|--------------------------------------------------------------------------
+*/
 
 Route::get('/', [StoreController::class, 'index'])
     ->name('home');
@@ -29,10 +41,23 @@ Route::get('/', [StoreController::class, 'index'])
 Route::get('/produk/{id}', [StoreController::class, 'show'])
     ->name('products.show');
 
+// KATALOG CUSTOMER: kategori dan brand dari database Admin
+Route::get('/kategori/{id}', [StoreController::class, 'category'])
+    ->whereNumber('id')
+    ->name('categories.show');
 
-// ==================================================
-// LOGIN DAN REGISTRASI
-// ==================================================
+Route::get('/brands', [StoreController::class, 'brands'])
+    ->name('brands.index');
+
+Route::get('/brands/{slug}', [StoreController::class, 'brand'])
+    ->name('brands.show');
+
+
+/*
+|--------------------------------------------------------------------------
+| LOGIN DAN REGISTRASI CUSTOMER
+|--------------------------------------------------------------------------
+*/
 
 Route::middleware('guest')->group(function () {
 
@@ -48,30 +73,62 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])
         ->name('register.process');
 
-    Route::get('/admin/login', [AuthController::class, 'showAdminLogin'])
-        ->name('admin.login');
-
-    Route::post('/admin/login', [AuthController::class, 'adminLogin'])
-        ->name('admin.login.process');
 });
 
 
-// ==================================================
-// LOGOUT
-// ==================================================
+/*
+|--------------------------------------------------------------------------
+| LOGIN ADMIN
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/admin/login', [AuthController::class, 'showAdminLogin'])
+    ->name('admin.login');
+
+Route::post('/admin/login', [AuthController::class, 'adminLogin'])
+    ->name('admin.login.process');
+
+
+/*
+|--------------------------------------------------------------------------
+| LOGOUT
+|--------------------------------------------------------------------------
+*/
 
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
 
-// ==================================================
-// AREA CUSTOMER
-// ==================================================
+/*
+|--------------------------------------------------------------------------
+| MIDTRANS NOTIFICATION
+|--------------------------------------------------------------------------
+|
+| Endpoint ini harus berada di luar middleware auth.
+| Midtrans mengirim notifikasi langsung ke server Laravel.
+|
+*/
+
+Route::post(
+    '/midtrans/notification',
+    [MidtransNotificationController::class, 'handle']
+)->name('midtrans.notification');
+
+
+/*
+|--------------------------------------------------------------------------
+| AREA CUSTOMER
+|--------------------------------------------------------------------------
+*/
 
 Route::middleware(['auth'])->group(function () {
 
-    // KERANJANG
+    /*
+    |--------------------------------------------------------------------------
+    | KERANJANG
+    |--------------------------------------------------------------------------
+    */
 
     Route::get('/keranjang', [CartController::class, 'index'])
         ->name('cart.index');
@@ -86,7 +143,11 @@ Route::middleware(['auth'])->group(function () {
         ->name('cart.remove');
 
 
-    // CHECKOUT
+    /*
+    |--------------------------------------------------------------------------
+    | CHECKOUT
+    |--------------------------------------------------------------------------
+    */
 
     Route::get('/checkout', [CheckoutController::class, 'index'])
         ->name('checkout.index');
@@ -95,7 +156,11 @@ Route::middleware(['auth'])->group(function () {
         ->name('checkout.store');
 
 
-    // NOTIFIKASI CUSTOMER
+    /*
+    |--------------------------------------------------------------------------
+    | NOTIFIKASI CUSTOMER
+    |--------------------------------------------------------------------------
+    */
 
     Route::get('/notifikasi', [NotificationController::class, 'index'])
         ->name('notifications.index');
@@ -107,13 +172,14 @@ Route::middleware(['auth'])->group(function () {
         ->name('notifications.readAll');
 
 
-    // DAFTAR PESANAN CUSTOMER
+    /*
+    |--------------------------------------------------------------------------
+    | PESANAN CUSTOMER
+    |--------------------------------------------------------------------------
+    */
 
     Route::get('/pesanan-saya', [CustomerOrderController::class, 'index'])
         ->name('customer.orders.index');
-
-
-    // DETAIL PESANAN CUSTOMER
 
     Route::get('/pesanan-saya/{id}', [CustomerOrderController::class, 'show'])
         ->whereNumber('id')
@@ -122,21 +188,31 @@ Route::middleware(['auth'])->group(function () {
 });
 
 
-// ==================================================
-// AREA ADMIN
-// ==================================================
+/*
+|--------------------------------------------------------------------------
+| AREA ADMIN
+|--------------------------------------------------------------------------
+*/
 
 Route::middleware(['auth', 'role:super_admin,admin,staff'])
     ->prefix('admin')
     ->group(function () {
 
-        // DASHBOARD
+        /*
+        |--------------------------------------------------------------------------
+        | DASHBOARD
+        |--------------------------------------------------------------------------
+        */
 
         Route::get('/dashboard', [DashboardController::class, 'index'])
             ->name('admin.dashboard');
 
 
-        // PRODUK
+        /*
+        |--------------------------------------------------------------------------
+        | PRODUK
+        |--------------------------------------------------------------------------
+        */
 
         Route::get('/products', [ProductController::class, 'index'])
             ->name('admin.products.index');
@@ -148,28 +224,44 @@ Route::middleware(['auth', 'role:super_admin,admin,staff'])
             ->name('admin.products.store');
 
 
-        // KATEGORI
+        /*
+        |--------------------------------------------------------------------------
+        | KATEGORI
+        |--------------------------------------------------------------------------
+        */
 
         Route::resource('/categories', CategoryController::class)
             ->names('admin.categories')
             ->except(['show']);
 
 
-        // BRAND
+        /*
+        |--------------------------------------------------------------------------
+        | BRAND
+        |--------------------------------------------------------------------------
+        */
 
         Route::resource('/brands', BrandController::class)
             ->names('admin.brands')
             ->except(['show']);
 
 
-        // BANNER
+        /*
+        |--------------------------------------------------------------------------
+        | BANNER
+        |--------------------------------------------------------------------------
+        */
 
         Route::resource('/banners', BannerController::class)
             ->names('admin.banners')
             ->except(['show']);
 
 
-        // PESANAN ADMIN
+        /*
+        |--------------------------------------------------------------------------
+        | PESANAN ADMIN
+        |--------------------------------------------------------------------------
+        */
 
         Route::get('/orders', [OrderController::class, 'index'])
             ->name('admin.orders.index');
@@ -181,12 +273,180 @@ Route::middleware(['auth', 'role:super_admin,admin,staff'])
             ->name('admin.orders.updateStatus');
 
 
-        // PEMBAYARAN ADMIN
+        /*
+        |--------------------------------------------------------------------------
+        | PEMBAYARAN ADMIN
+        |--------------------------------------------------------------------------
+        */
 
         Route::get('/payments', [PaymentController::class, 'index'])
             ->name('admin.payments.index');
 
         Route::get('/payments/{id}', [PaymentController::class, 'show'])
             ->name('admin.payments.show');
+
+        Route::patch('/payments/{id}/status', [PaymentController::class, 'updateStatus'])
+            ->name('admin.payments.updateStatus');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | PENGIRIMAN ADMIN
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/shipments', [ShipmentController::class, 'index'])
+            ->name('admin.shipments.index');
+
+        Route::get('/shipments/{id}', [ShipmentController::class, 'show'])
+            ->name('admin.shipments.show');
+
+        Route::patch('/shipments/{id}/status', [ShipmentController::class, 'updateStatus'])
+            ->name('admin.shipments.updateStatus');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | RETUR ADMIN
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/returns', [ReturnController::class, 'index'])
+            ->name('admin.returns.index');
+
+        Route::get('/returns/{id}', [ReturnController::class, 'show'])
+            ->name('admin.returns.show');
+
+        Route::patch('/returns/{id}/status', [ReturnController::class, 'updateStatus'])
+            ->name('admin.returns.updateStatus');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | PENGELOLAAN PELANGGAN
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/customers', [CustomerController::class, 'index'])
+            ->name('admin.customers.index');
+
+        Route::get('/customers/{id}', [CustomerController::class, 'show'])
+            ->name('admin.customers.show');
+
+        Route::patch('/customers/{id}/status', [CustomerController::class, 'updateStatus'])
+            ->name('admin.customers.updateStatus');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | PENGELOLAAN ULASAN
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/reviews', [ReviewController::class, 'index'])
+            ->name('admin.reviews.index');
+
+        Route::get('/reviews/{id}', [ReviewController::class, 'show'])
+            ->name('admin.reviews.show');
+
+        Route::patch('/reviews/{id}/approval', [ReviewController::class, 'updateApproval'])
+            ->name('admin.reviews.updateApproval');
+
+        Route::delete('/reviews/{id}', [ReviewController::class, 'destroy'])
+            ->name('admin.reviews.destroy');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | PENGELOLAAN STOK
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/inventory', [InventoryController::class, 'index'])
+            ->name('admin.inventory.index');
+
+        Route::get('/inventory/history', [InventoryController::class, 'history'])
+            ->name('admin.inventory.history');
+
+        Route::get('/inventory/{id}/edit', [InventoryController::class, 'edit'])
+            ->whereNumber('id')
+            ->name('admin.inventory.edit');
+
+        Route::patch('/inventory/{id}', [InventoryController::class, 'update'])
+            ->name('admin.inventory.update');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | NOTIFIKASI ADMIN
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/notifications', [AdminNotificationController::class, 'index'])
+            ->name('admin.notifications.index');
+
+        Route::get('/notifications/create', [AdminNotificationController::class, 'create'])
+            ->name('admin.notifications.create');
+
+        Route::post('/notifications', [AdminNotificationController::class, 'store'])
+            ->name('admin.notifications.store');
+
+        Route::patch('/notifications/{id}/read', [AdminNotificationController::class, 'markAsRead'])
+            ->name('admin.notifications.markAsRead');
+
+        Route::delete('/notifications/{id}', [AdminNotificationController::class, 'destroy'])
+            ->name('admin.notifications.destroy');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | KUPON & VOUCHER
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/coupons', [CouponController::class, 'index'])
+            ->name('admin.coupons.index');
+
+        Route::get('/coupons/create', [CouponController::class, 'create'])
+            ->name('admin.coupons.create');
+
+        Route::post('/coupons', [CouponController::class, 'store'])
+            ->name('admin.coupons.store');
+
+        Route::get('/coupons/{id}/edit', [CouponController::class, 'edit'])
+            ->whereNumber('id')
+            ->name('admin.coupons.edit');
+
+        Route::put('/coupons/{id}', [CouponController::class, 'update'])
+            ->name('admin.coupons.update');
+
+        Route::patch('/coupons/{id}/toggle', [CouponController::class, 'toggle'])
+            ->name('admin.coupons.toggle');
+
+        Route::delete('/coupons/{id}', [CouponController::class, 'destroy'])
+            ->name('admin.coupons.destroy');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | FLASH SALE
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/flash-sales', [FlashSaleController::class, 'index'])
+            ->name('admin.flash-sales.index');
+
+        Route::post('/flash-sales', [FlashSaleController::class, 'store'])
+            ->name('admin.flash-sales.store');
+
+        Route::get('/flash-sales/{id}', [FlashSaleController::class, 'show'])
+            ->whereNumber('id')
+            ->name('admin.flash-sales.show');
+
+        Route::patch('/flash-sales/{id}/toggle', [FlashSaleController::class, 'toggle'])
+            ->name('admin.flash-sales.toggle');
+
+        Route::delete('/flash-sales/{id}', [FlashSaleController::class, 'destroy'])
+            ->name('admin.flash-sales.destroy');
 
     });

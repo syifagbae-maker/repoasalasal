@@ -12,12 +12,27 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    // ==============================
+    private function adminRoles(): array
+    {
+        return ['super_admin', 'admin', 'staff'];
+    }
+
+    // ==================================================
     // LOGIN CUSTOMER
-    // ==============================
+    // ==================================================
 
     public function showLogin()
     {
+        if (Auth::check()) {
+            $user = Auth::user();
+
+            if ($user->role && in_array($user->role->name, $this->adminRoles())) {
+                return redirect()->route('admin.dashboard');
+            }
+
+            return redirect()->route('home');
+        }
+
         return view('auth.login');
     }
 
@@ -27,6 +42,19 @@ class AuthController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required'],
         ]);
+
+        // Jika sudah login sebagai Admin, jangan logout.
+        if (Auth::check()) {
+            $currentUser = Auth::user();
+
+            if ($currentUser->role && in_array($currentUser->role->name, $this->adminRoles())) {
+                return redirect()->route('admin.dashboard');
+            }
+
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
 
         if (!Auth::attempt($credentials, $request->boolean('remember'))) {
             throw ValidationException::withMessages([
@@ -46,7 +74,6 @@ class AuthController extends Controller
             ]);
         }
 
-        // Halaman login customer hanya menerima role customer.
         if (!$user->role || $user->role->name !== 'customer') {
             Auth::logout();
             $request->session()->invalidate();
@@ -59,27 +86,36 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        // Pastikan customer sudah memiliki alamat.
         $hasAddress = DB::table('user_addresses')
             ->where('user_id', $user->id)
             ->exists();
 
         if (!$hasAddress) {
             return redirect()
-                ->route('profile.address.create')
-                ->with('warning', 'Lengkapi alamat pengiriman terlebih dahulu.');
+                ->route('home')
+                ->with('warning', 'Silakan lengkapi alamat pengiriman terlebih dahulu.');
         }
 
         return redirect()->intended(route('home'));
     }
 
-
-    // ==============================
-    // LOGIN ADMIN, STAFF, SUPER ADMIN
-    // ==============================
+    // ==================================================
+    // LOGIN ADMIN
+    // ==================================================
 
     public function showAdminLogin()
     {
+        // Jangan redirect berdasarkan session Customer.
+        // Halaman login Admin tetap boleh dibuka.
+
+        if (Auth::check()) {
+            $user = Auth::user();
+
+            if ($user->role && in_array($user->role->name, $this->adminRoles())) {
+                return redirect()->route('admin.dashboard');
+            }
+        }
+
         return view('auth.admin-login');
     }
 
@@ -89,6 +125,20 @@ class AuthController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required'],
         ]);
+
+        // Jika sudah login sebagai Admin.
+        if (Auth::check()) {
+            $currentUser = Auth::user();
+
+            if ($currentUser->role && in_array($currentUser->role->name, $this->adminRoles())) {
+                return redirect()->route('admin.dashboard');
+            }
+
+            // Ganti session Customer sebelum login Admin.
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
 
         if (!Auth::attempt($credentials, $request->boolean('remember'))) {
             throw ValidationException::withMessages([
@@ -104,13 +154,13 @@ class AuthController extends Controller
             $request->session()->regenerateToken();
 
             throw ValidationException::withMessages([
-                'email' => 'Akun kamu sedang dinonaktifkan.',
+                'email' => 'Akun Admin sedang dinonaktifkan.',
             ]);
         }
 
         if (
             !$user->role ||
-            !in_array($user->role->name, ['super_admin', 'admin', 'staff'])
+            !in_array($user->role->name, $this->adminRoles())
         ) {
             Auth::logout();
             $request->session()->invalidate();
@@ -126,27 +176,33 @@ class AuthController extends Controller
         return redirect()->route('admin.dashboard');
     }
 
-
-    // ==============================
+    // ==================================================
     // REGISTRASI CUSTOMER
-    // ==============================
+    // ==================================================
 
     public function showRegister()
     {
+        if (Auth::check()) {
+            $user = Auth::user();
+
+            if ($user->role && in_array($user->role->name, $this->adminRoles())) {
+                return redirect()->route('admin.dashboard');
+            }
+
+            return redirect()->route('home');
+        }
+
         return view('auth.register');
     }
 
     public function register(Request $request)
     {
-        // Validasi data akun dan alamat.
         $validated = $request->validate([
-            // Data akun
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'phone' => ['required', 'string', 'max:20'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
 
-            // Data alamat pengiriman
             'recipient_name' => ['required', 'string', 'max:150'],
             'address_phone' => ['required', 'string', 'max:30'],
             'province' => ['required', 'string', 'max:100'],
@@ -162,7 +218,6 @@ class AuthController extends Controller
             'password.required' => 'Password wajib diisi.',
             'password.min' => 'Password minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
-
             'recipient_name.required' => 'Nama penerima wajib diisi.',
             'address_phone.required' => 'Nomor telepon penerima wajib diisi.',
             'province.required' => 'Provinsi wajib diisi.',
@@ -172,7 +227,6 @@ class AuthController extends Controller
             'full_address.required' => 'Alamat lengkap wajib diisi.',
         ]);
 
-        // Cari role customer.
         $customerRole = Role::where('name', 'customer')->first();
 
         if (!$customerRole) {
@@ -181,12 +235,7 @@ class AuthController extends Controller
             ]);
         }
 
-        // Simpan akun dan alamat dalam satu transaksi.
-        $user = DB::transaction(function () use (
-            $validated,
-            $customerRole
-        ) {
-            // Buat akun customer.
+        $user = DB::transaction(function () use ($validated, $customerRole) {
             $user = User::create([
                 'role_id' => $customerRole->id,
                 'name' => $validated['name'],
@@ -196,7 +245,6 @@ class AuthController extends Controller
                 'is_active' => true,
             ]);
 
-            // Simpan alamat pertama sebagai alamat default.
             DB::table('user_addresses')->insert([
                 'user_id' => $user->id,
                 'recipient_name' => $validated['recipient_name'],
@@ -214,22 +262,17 @@ class AuthController extends Controller
             return $user;
         });
 
-        // Login otomatis setelah registrasi berhasil.
         Auth::login($user);
         $request->session()->regenerate();
 
         return redirect()
             ->route('home')
-            ->with(
-                'success',
-                'Selamat datang di VELORA! Akun dan alamat pengiriman kamu berhasil dibuat.'
-            );
+            ->with('success', 'Selamat datang di VELORA! Akun dan alamat pengiriman kamu berhasil dibuat.');
     }
 
-
-    // ==============================
+    // ==================================================
     // LOGOUT
-    // ==============================
+    // ==================================================
 
     public function logout(Request $request)
     {

@@ -220,7 +220,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 750px;
+            min-width: 850px;
         }
 
         th {
@@ -239,10 +239,37 @@
             border-bottom: 1px solid #f3eaf0;
             color: #211a1f;
             font-weight: 500;
+            vertical-align: middle;
         }
 
         tbody tr:hover {
             background: #fffafd;
+        }
+
+        .product-photo {
+            width: 65px;
+            height: 65px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1px solid #f0dce5;
+            background: #fff0f5;
+            display: block;
+        }
+
+        .no-photo {
+            width: 65px;
+            height: 65px;
+            border-radius: 10px;
+            background: #fff0f5;
+            color: #a83f6c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #f0dce5;
+        }
+
+        .no-photo i {
+            font-size: 24px;
         }
 
         .product-name {
@@ -281,6 +308,13 @@
             font-weight: 600;
         }
 
+        .empty i {
+            display: block;
+            font-size: 35px;
+            color: #c47b9b;
+            margin-bottom: 12px;
+        }
+
         .pagination {
             padding-top: 22px;
         }
@@ -294,7 +328,8 @@
             justify-content: flex-end;
         }
 
-        .pagination a, .pagination span {
+        .pagination a,
+        .pagination span {
             font-weight: 600;
         }
 
@@ -536,6 +571,7 @@
                     <table>
                         <thead>
                             <tr>
+                                <th>FOTO</th>
                                 <th>PRODUK</th>
                                 <th>SKU</th>
                                 <th>KATEGORI</th>
@@ -548,6 +584,26 @@
                         <tbody>
                             @forelse($products as $product)
                                 <tr>
+                                    <td>
+                                        @php
+                                            $primaryImage = $product->images->firstWhere('is_primary', true)
+                                                ?? $product->images->first();
+                                        @endphp
+
+                                        @if($primaryImage && $primaryImage->image)
+                                            <img
+                                                src="{{ asset('storage/' . $primaryImage->image) }}"
+                                                alt="{{ $product->name }}"
+                                                class="product-photo"
+                                                loading="lazy"
+                                            >
+                                        @else
+                                            <div class="no-photo">
+                                                <i class="bi bi-image"></i>
+                                            </div>
+                                        @endif
+                                    </td>
+
                                     <td>
                                         <div class="product-name">
                                             {{ $product->name }}
@@ -586,8 +642,9 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6">
+                                    <td colspan="7">
                                         <div class="empty">
+                                            <i class="bi bi-box-seam"></i>
                                             Belum ada produk yang tersedia.
                                         </div>
                                     </td>

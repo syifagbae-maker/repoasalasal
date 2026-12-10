@@ -406,6 +406,751 @@
         .footer{margin-top:42px}
         @media(max-width:720px){.newsletter-inner{padding:23px 20px;min-height:0}.newsletter h2{font-size:21px}.newsletter-inner:after{right:4%;font-size:100px}}
 
+
+
+        /* VELORA CUSTOMER STOREFRONT — FINAL VISUAL POLISH */
+        :root {
+            --pink: #df3985;
+            --pink-deep: #b91f69;
+            --pink-light: #fff0f6;
+            --ink: #30232d;
+        }
+
+        .announcement {
+            min-height: 36px;
+            height: auto;
+            padding: 8px 14px;
+            background: linear-gradient(90deg, #fce5ef, #fff5f9 50%, #fce5ef);
+            color: #b82e70;
+            font-size: 11px;
+            letter-spacing: .45px;
+        }
+
+        .site-header {
+            border-bottom: 1px solid #f1dce6;
+            box-shadow: 0 7px 24px rgba(105, 43, 76, .075);
+        }
+
+        .header-main {
+            min-height: 84px;
+            grid-template-columns: 225px minmax(250px, 1fr) auto;
+            gap: 30px;
+        }
+
+        .logo {
+            color: #9e245c;
+            letter-spacing: 2.5px;
+            text-shadow: 0 3px 12px rgba(197, 46, 125, .08);
+        }
+
+        .search input {
+            height: 46px;
+            border: 1px solid #ead2df;
+            border-radius: 30px;
+            background: #fffafd;
+            transition: .2s ease;
+        }
+
+        .search input:focus {
+            background: #fff;
+            border-color: #d9438e;
+            box-shadow: 0 0 0 4px rgba(217, 67, 142, .09);
+        }
+
+        .header-actions {
+            gap: 18px;
+            font-size: 12px;
+        }
+
+        .header-actions a,
+        .header-logout button {
+            transition: .2s ease;
+        }
+
+        .header-actions a:hover,
+        .header-logout button:hover {
+            color: #d52f7c;
+            transform: translateY(-1px);
+        }
+
+        .main-nav {
+            background: linear-gradient(180deg, #fff, #fff9fc);
+        }
+
+        .nav-inner {
+            min-height: 50px;
+            gap: clamp(22px, 3.5vw, 48px);
+        }
+
+        .nav-inner a {
+            padding: 15px 2px 14px;
+            font-size: 13px;
+            font-weight: 900;
+        }
+
+        .nav-inner a.active {
+            color: #d52f7c;
+        }
+
+        .nav-inner a:after {
+            height: 3px;
+            border-radius: 5px;
+            bottom: 6px;
+        }
+
+        .hero-wrap {
+            padding-top: 8px;
+        }
+
+        .hero {
+            height: 340px;
+            border-radius: 16px;
+            box-shadow: 0 15px 34px rgba(124, 45, 85, .12);
+        }
+
+        .hero-image {
+            background-image:
+                linear-gradient(90deg, rgba(255, 231, 241, .98) 0%, rgba(255, 232, 242, .84) 38%, rgba(255, 226, 239, .04) 76%),
+                url('https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1800&q=90');
+        }
+
+        .hero-slide .hero-image {
+            background-image:
+                linear-gradient(90deg, rgba(255, 231, 241, .98) 0%, rgba(255, 232, 242, .84) 38%, rgba(255, 226, 239, .04) 76%),
+                var(--hero-photo);
+        }
+
+        .hero-content {
+            padding-top: 69px;
+        }
+
+        .hero-brand {
+            color: #4d3442;
+            letter-spacing: 2.4px;
+        }
+
+        .hero h1 {
+            color: #b92369;
+            text-shadow: 0 3px 15px rgba(185, 35, 105, .07);
+        }
+
+        .hero-badge {
+            background: linear-gradient(145deg, #eb6da7, #c92c79);
+            box-shadow: 0 0 0 5px rgba(217, 67, 142, .13), 0 10px 25px rgba(143, 37, 89, .18);
+        }
+
+        .hero-arrow {
+            width: 42px;
+            height: 42px;
+            font-weight: 900;
+            transition: .2s ease;
+        }
+
+        .hero-arrow:hover {
+            color: white;
+            background: #d9438e;
+            transform: translateY(-50%) scale(1.06);
+        }
+
+        .service-bar {
+            margin-top: 19px;
+            padding: 19px 24px;
+            border-radius: 14px;
+            background: linear-gradient(105deg, #fff, #fff5f9);
+            box-shadow: 0 7px 22px rgba(112, 55, 86, .055);
+        }
+
+        .service {
+            justify-content: flex-start;
+            padding: 4px 12px;
+        }
+
+        .service-icon {
+            display: grid;
+            place-items: center;
+            width: 43px;
+            height: 43px;
+            flex: 0 0 43px;
+            border-radius: 13px;
+            background: #fde6f0;
+            color: #ca347d;
+        }
+
+        .service strong {
+            font-size: 13px;
+        }
+
+        .page-section {
+            margin-top: 43px;
+        }
+
+        .category-row {
+            gap: 18px;
+        }
+
+        .category-circle {
+            width: 88px;
+            height: 88px;
+            border: 3px solid #fff;
+            box-shadow: 0 0 0 1px #f0cddd, 0 8px 18px rgba(122, 53, 88, .09);
+        }
+
+        .category-item:hover .category-circle {
+            box-shadow: 0 0 0 2px #e88ab5, 0 12px 22px rgba(122, 53, 88, .14);
+        }
+
+        .category-item h3 {
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .promo-card {
+            height: 160px;
+            border-radius: 14px;
+            box-shadow: 0 9px 22px rgba(112, 55, 86, .08);
+            transition: .25s ease;
+        }
+
+        .promo-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 27px rgba(112, 55, 86, .13);
+        }
+
+        .section-heading {
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-heading h2 {
+            font-size: 27px;
+            letter-spacing: -.4px;
+        }
+
+        .section-eyebrow {
+            letter-spacing: 2.2px;
+        }
+
+        .product-card {
+            border-radius: 13px;
+            box-shadow: 0 6px 18px rgba(85, 46, 68, .055);
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 14px 28px rgba(85, 46, 68, .12);
+        }
+
+        .product-visual {
+            background: linear-gradient(145deg, #fffafd, #fff0f6);
+        }
+
+        .product-badge {
+            border-radius: 20px;
+            padding: 6px 10px;
+            box-shadow: 0 3px 8px rgba(140, 37, 87, .12);
+        }
+
+        .wishlist-heart {
+            width: 34px;
+            height: 34px;
+            border: 1px solid #f3dce7;
+            box-shadow: 0 3px 10px rgba(80, 40, 60, .07);
+            transition: .2s ease;
+        }
+
+        .wishlist-heart:hover {
+            background: #d9438e;
+            color: #fff;
+        }
+
+        .product-info {
+            padding: 14px;
+        }
+
+        .product-name {
+            color: #332632;
+            font-size: 13px;
+            font-weight: 900;
+        }
+
+        .price {
+            color: #b91f69;
+        }
+
+        .product-cta {
+            border-radius: 22px;
+            padding: 10px 8px;
+            font-size: 11px;
+        }
+
+        .product-cta:hover {
+            box-shadow: 0 5px 13px rgba(217, 67, 142, .18);
+        }
+
+        .flash-track {
+            padding: 21px;
+            border-radius: 15px;
+            background: linear-gradient(115deg, #9f1c63 0%, #d62e83 54%, #a31d68 100%);
+            box-shadow: 0 12px 27px rgba(151, 27, 95, .16);
+        }
+
+        .flash-title {
+            font-size: 28px;
+            letter-spacing: -.4px;
+        }
+
+        .flash-timer {
+            border-radius: 24px;
+            padding: 10px 17px;
+            box-shadow: 0 5px 14px rgba(170, 31, 100, .16);
+        }
+
+        .wide-promo {
+            border-radius: 15px;
+            box-shadow: 0 8px 22px rgba(112, 55, 86, .06);
+        }
+
+        .brand-pill {
+            border-radius: 12px;
+            background: linear-gradient(145deg, #fff, #fff4f8);
+            transition: .2s ease;
+        }
+
+        .brand-pill:hover {
+            border-color: #e9a4c2;
+            color: #c52e7d;
+            transform: translateY(-3px);
+        }
+
+        .benefit-card {
+            border-radius: 15px;
+            transition: .2s ease;
+        }
+
+        .benefit-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 25px rgba(112, 55, 86, .1);
+        }
+
+        .beauty-editorial {
+            border-radius: 17px;
+            box-shadow: 0 10px 25px rgba(112, 55, 86, .08);
+        }
+
+        .newsletter-inner {
+            border-radius: 15px;
+            box-shadow: 0 8px 23px rgba(112, 55, 86, .07);
+        }
+
+        .footer {
+            background: linear-gradient(120deg, #3e2a39, #593149 70%, #713c5b);
+        }
+
+        @media(max-width:1050px) {
+            .header-main {
+                grid-template-columns: 185px minmax(180px, 1fr) auto;
+                gap: 17px;
+            }
+            .nav-inner { gap: 25px; }
+            .hero { height: 315px; }
+            .category-row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        }
+
+        @media(max-width:720px) {
+            .announcement { font-size: 9px; }
+            .header-main { grid-template-columns: 1fr auto; }
+            .nav-inner { gap: 23px; }
+            .hero { height: 280px; border-radius: 0; }
+            .hero-content { padding-top: 42px; }
+            .service-bar { border-radius: 10px; }
+            .service { padding-left: 4px; }
+            .category-circle { width: 62px; height: 62px; }
+            .section-heading h2 { font-size: 23px; }
+            .flash-title { font-size: 21px; }
+            .flash-track { border-radius: 10px; }
+        }
+
+
+
+        /* VELORA BRIGHT PINK EDITION — category, search, cards and editorial */
+        :root {
+            --pink: #ec2380;
+            --pink-deep: #c51168;
+            --pink-mid: #f04b9a;
+            --pink-light: #ffe2ef;
+            --pink-pale: #fff3f8;
+            --ink: #291b25;
+            --muted: #725d6b;
+            --line: #f3c6dc;
+            --shadow: 0 10px 28px rgba(177, 25, 100, .10);
+        }
+
+        body {
+            color: #291b25;
+            background:
+                radial-gradient(ellipse at 4% 12%, rgba(255, 218, 236, .55), transparent 27%),
+                radial-gradient(ellipse at 96% 48%, rgba(255, 226, 241, .48), transparent 28%),
+                #fff;
+        }
+
+        .announcement {
+            background: linear-gradient(90deg, #c91669, #ed368d 48%, #c91669);
+            color: #fff;
+            font-weight: 900;
+        }
+
+        .logo { color: #c51168; }
+        .logo small { color: #bd4d83; }
+        .action-icon { color: #d91c75; }
+        .header-actions a:hover, .header-logout button:hover { color: #e51d7b; }
+
+        /* Search button is now a visible pink action button */
+        .search input {
+            border: 1px solid #efb8d2;
+            background: #fff9fc;
+            border-radius: 28px;
+            padding-right: 54px;
+        }
+        .search button {
+            right: 6px;
+            top: 5px;
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f34b9c, #c9156a);
+            color: #fff;
+            font-size: 21px;
+            font-weight: 900;
+            box-shadow: 0 4px 10px rgba(201, 21, 106, .24);
+            transition: .2s ease;
+        }
+        .search button:hover {
+            background: linear-gradient(135deg, #c9156a, #9e0d51);
+            transform: scale(1.06);
+        }
+        .search input:focus {
+            border-color: #e52c83;
+            box-shadow: 0 0 0 4px rgba(229, 44, 131, .12);
+        }
+
+        .nav-inner a { font-weight: 900; }
+        .nav-inner a.active, .nav-inner a:hover { color: #d51670; }
+        .nav-inner a:after { background: linear-gradient(90deg, #f34b9c, #bd0e62); }
+
+        .hero {
+            border: 1px solid #f4c3da;
+            box-shadow: 0 16px 38px rgba(177, 25, 100, .14);
+        }
+        .hero h1 { color: #c51168; }
+        .hero-kicker, .section-eyebrow { color: #c01868; }
+        .shop-btn {
+            background: linear-gradient(110deg, #f04498, #d41470 65%, #b90d61);
+            box-shadow: 0 8px 20px rgba(197, 17, 104, .26);
+        }
+        .shop-btn:hover { box-shadow: 0 12px 25px rgba(197, 17, 104, .34); }
+
+        /* Category strip follows the supplied reference: ten neat round tiles */
+        #kategori { margin-top: 34px; }
+        .category-row {
+            grid-template-columns: repeat(10, minmax(0, 1fr));
+            align-items: start;
+            justify-items: center;
+            gap: 12px;
+        }
+        .category-item {
+            width: 100%;
+            max-width: 124px;
+            text-align: center;
+        }
+        .category-circle {
+            width: clamp(64px, 6.2vw, 92px);
+            height: clamp(64px, 6.2vw, 92px);
+            margin: 0 auto 9px;
+            border: 2px solid #f3c5da;
+            background: linear-gradient(145deg, #fff, #ffeaf3);
+            box-shadow: 0 0 0 4px #fff, 0 5px 17px rgba(190, 34, 111, .13);
+            transition: transform .22s ease, box-shadow .22s ease;
+        }
+        .category-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            mix-blend-mode: normal;
+        }
+        .category-circle span {
+            color: #d21a72;
+            font-size: clamp(23px, 2.1vw, 31px);
+            font-weight: 900;
+        }
+        .category-item h3 {
+            color: #34232e;
+            font-size: clamp(10px, .9vw, 13px);
+            line-height: 1.25;
+            font-weight: 900;
+        }
+        .category-item:hover .category-circle {
+            transform: translateY(-5px) scale(1.04);
+            box-shadow: 0 0 0 4px #fff, 0 10px 23px rgba(190, 34, 111, .22);
+        }
+
+        .section-heading h2, .flash-title { color: #2e1d29; font-weight: 900; }
+        .section-heading h2 span, .flash-title span { color: #d41470; }
+        .see-all { color: #c51168; }
+
+        .product-card {
+            border: 1px solid #f0c9dc;
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 7px 20px rgba(113, 43, 79, .075);
+        }
+        .product-visual {
+            background: linear-gradient(145deg, #fffafd, #ffedf5);
+        }
+        .product-brand { color: #bd397b; }
+        .product-name { color: #2d2029; font-weight: 900; }
+        .price { color: #c51168; font-size: 16px; }
+        .product-badge, .flash-tag {
+            background: linear-gradient(110deg, #f04498, #c51168);
+            color: #fff;
+        }
+        .product-cta {
+            border: 0;
+            color: #fff;
+            background: linear-gradient(110deg, #ed3c91, #c51168);
+            box-shadow: 0 5px 12px rgba(197, 17, 104, .16);
+        }
+        .product-cta:hover { background: linear-gradient(110deg, #c51168, #990d4e); }
+        .wishlist-heart { color: #d41470; }
+
+        .flash-track {
+            background: linear-gradient(115deg, #a80f5a 0%, #e51c7b 52%, #b20e61 100%);
+            box-shadow: 0 14px 30px rgba(172, 17, 91, .22);
+        }
+        .flash-timer {
+            background: linear-gradient(110deg, #f04498, #c51168);
+        }
+        .promo-card.one { background: linear-gradient(110deg, #f4c7df, #ffeaf4); }
+        .promo-card.two { background: linear-gradient(110deg, #f7d0dc, #fff0f2); }
+        .promo-card.three { background: linear-gradient(110deg, #f3c6e0, #ffe8f2); }
+        .promo-copy strong { color: #c51168; }
+
+        .wide-promo {
+            min-height: 190px;
+            padding: 34px 42px;
+            border: 1px solid #f1b8d2;
+            border-radius: 17px;
+            background: linear-gradient(105deg, #f8cfe2 0%, #ffe8f2 52%, #f4c9df 100%);
+            box-shadow: 0 12px 28px rgba(177, 25, 100, .12);
+        }
+        .wide-promo .section-eyebrow {
+            color: #b70f60;
+            font-weight: 900;
+            letter-spacing: 2.4px;
+        }
+        .wide-promo h2 {
+            color: #b50e60;
+            font-size: clamp(27px, 2.4vw, 36px);
+            font-weight: 700;
+        }
+        .wide-promo p { color: #573747; font-weight: 800; }
+        .wide-promo:after {
+            background: radial-gradient(circle, #fff8fc 0 22%, #ed8db9 23% 45%, transparent 46%);
+            opacity: .72;
+        }
+
+        .brand-pill {
+            color: #9f1559;
+            border-color: #f0bfd5;
+            background: linear-gradient(145deg, #fff, #fff0f6);
+            font-weight: 900;
+        }
+        .benefit-card {
+            border-color: #f1c5d9;
+            background: linear-gradient(145deg, #fff, #fff0f6);
+        }
+        .benefit-card>span {
+            color: #fff;
+            background: linear-gradient(145deg, #f04b9c, #bd1265);
+            box-shadow: 0 5px 12px rgba(189, 18, 101, .2);
+        }
+        .benefit-card h3 { color: #3a2331; font-weight: 900; }
+        .editorial-copy h2 { color: #b50e60; }
+        .newsletter-inner {
+            background: linear-gradient(105deg, #f6c8df, #ffeaf3 55%, #f5c7dd);
+            border-color: #efb5d1;
+        }
+        .newsletter h2 { color: #b50e60; }
+        .footer { background: linear-gradient(115deg, #3b2031, #65123f 70%, #8e1855); }
+
+        @media(max-width:1050px) {
+            .category-row { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 20px; }
+            .category-circle { width: 78px; height: 78px; }
+        }
+        @media(max-width:720px) {
+            .category-row { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 8px; }
+            .category-circle { width: 60px; height: 60px; }
+            .category-item h3 { font-size: 10px; }
+            .wide-promo { min-height: 0; padding: 27px 22px; }
+            .wide-promo h2 { font-size: 25px; }
+        }
+
+
+        /* VELORA FINAL — EXTRA BRIGHT PINK */
+        :root {
+            --pink: #ff1685;
+            --pink-deep: #d90068;
+            --pink-mid: #ff4da6;
+            --pink-light: #ffe0ef;
+            --pink-pale: #fff1f8;
+        }
+        .announcement {
+            background: linear-gradient(90deg,#d90068 0%,#ff1685 48%,#d90068 100%);
+            color:#fff;
+            box-shadow:0 3px 12px rgba(217,0,104,.2);
+        }
+        .logo { color:#e60070; }
+        .logo small { color:#d64b8d; }
+        .action-icon { color:#ed0877; }
+        .search input {
+            border:2px solid #ffacd0;
+            background:#fff7fb;
+        }
+        .search input:focus {
+            border-color:#ff1685;
+            box-shadow:0 0 0 4px rgba(255,22,133,.15),0 5px 18px rgba(255,22,133,.08);
+        }
+        .search button {
+            background:linear-gradient(135deg,#ff4da6,#df006b);
+            color:#fff;
+            box-shadow:0 5px 13px rgba(217,0,104,.3);
+        }
+        .nav-inner a.active,.nav-inner a:hover { color:#e60070; }
+        .nav-inner a:after { background:linear-gradient(90deg,#ff4da6,#d90068); }
+        .hero {
+            border:2px solid #ffc0dc;
+            box-shadow:0 16px 40px rgba(217,0,104,.17);
+        }
+        .hero h1 { color:#d90068; text-shadow:0 3px 18px rgba(217,0,104,.14); }
+        .hero-kicker,.section-eyebrow { color:#df006b; }
+        .shop-btn,.product-cta {
+            background:linear-gradient(110deg,#ff4da6 0%,#f20b7d 48%,#c90062 100%);
+            color:#fff;
+            box-shadow:0 7px 17px rgba(217,0,104,.23);
+        }
+        .shop-btn:hover,.product-cta:hover {
+            background:linear-gradient(110deg,#e90070,#a90050);
+            color:#fff;
+            box-shadow:0 10px 22px rgba(217,0,104,.32);
+        }
+        .hero-badge {
+            background:linear-gradient(145deg,#ff69b2,#e00070);
+            box-shadow:0 0 0 5px rgba(255,22,133,.18),0 12px 28px rgba(217,0,104,.25);
+        }
+        .service-bar {
+            border:1px solid #ffc2dc;
+            background:linear-gradient(105deg,#fff,#fff0f7);
+            box-shadow:0 8px 24px rgba(217,0,104,.08);
+        }
+        .service-icon {
+            background:linear-gradient(145deg,#ff4da6,#d90068);
+            color:#fff;
+            box-shadow:0 5px 13px rgba(217,0,104,.2);
+        }
+        .category-circle {
+            border:2px solid #ffacd0;
+            background:linear-gradient(145deg,#fff,#ffe2f0);
+            box-shadow:0 0 0 4px #fff,0 7px 20px rgba(217,0,104,.16);
+        }
+        .category-item:hover .category-circle {
+            box-shadow:0 0 0 4px #fff,0 11px 25px rgba(217,0,104,.27);
+        }
+        .promo-card { border:1px solid #ffb7d5; }
+        .promo-copy strong { color:#d90068; }
+        .section-heading h2 { color:#30202a; }
+        .see-all { color:#d90068; }
+        .product-card {
+            border:1px solid #ffc1dc;
+            box-shadow:0 7px 20px rgba(217,0,104,.08);
+        }
+        .product-card:hover {
+            border-color:#ff5aa8;
+            box-shadow:0 14px 30px rgba(217,0,104,.17);
+        }
+        .product-visual {
+            background:linear-gradient(145deg,#fff8fc,#ffeaf4);
+        }
+        .product-badge,.flash-tag {
+            background:linear-gradient(110deg,#ff4da6,#d90068);
+            box-shadow:0 4px 11px rgba(217,0,104,.2);
+        }
+        .product-brand { color:#d52b7d; }
+        .price { color:#d90068; }
+        .product-cta {
+            border:0;
+            border-radius:24px;
+        }
+        .wishlist-heart {
+            color:#e60070;
+            border-color:#ffc4dd;
+        }
+        .wishlist-heart:hover {
+            color:#fff;
+            background:#e60070;
+        }
+        .flash-track {
+            background:linear-gradient(115deg,#a90050 0%,#ed0877 52%,#b9005c 100%);
+            box-shadow:0 14px 32px rgba(217,0,104,.24);
+        }
+        .flash-timer {
+            background:linear-gradient(110deg,#ff4da6,#c90062);
+        }
+        .wide-promo {
+            border:1px solid #ffacd0;
+            background:linear-gradient(105deg,#ffc6df 0%,#fff0f7 52%,#ffb8d7 100%);
+            box-shadow:0 12px 30px rgba(217,0,104,.12);
+        }
+        .wide-promo h2,.newsletter h2 { color:#c90062; }
+        .brand-pill {
+            color:#b9005c;
+            border-color:#ffc0dc;
+            background:linear-gradient(145deg,#fff,#fff0f7);
+        }
+        .benefit-card {
+            border-color:#ffc0dc;
+            background:linear-gradient(145deg,#fff,#fff0f7);
+        }
+        .benefit-card>span {
+            background:linear-gradient(145deg,#ff4da6,#d90068);
+            color:#fff;
+        }
+        .beauty-editorial {
+            border-color:#ffc0dc;
+            background:linear-gradient(110deg,#ffe1ef,#fff5fa);
+        }
+        .editorial-copy h2 { color:#c90062; }
+        .newsletter-inner {
+            border:1px solid #ffacd0;
+            background:linear-gradient(105deg,#ffc6df,#fff0f7 55%,#ffb8d7);
+            box-shadow:0 10px 27px rgba(217,0,104,.12);
+        }
+        .footer {
+            background:linear-gradient(115deg,#351426,#72113f 68%,#a20e58);
+        }
+        .popup.popup-wide {
+            border:2px solid #ffacd0;
+            box-shadow:0 22px 65px rgba(166,0,80,.3);
+        }
+        .popup-main-cta {
+            background:linear-gradient(100deg,#ff4da6,#d90068);
+        }
+        @media(max-width:720px) {
+            .hero { border-left:0;border-right:0; }
+            .service-bar { border-color:#ffc0dc; }
+            .product-card { box-shadow:0 5px 15px rgba(217,0,104,.08); }
+        }
+
     </style>
 </head>
 <body>
@@ -475,10 +1220,13 @@
         </div>
         <nav class="main-nav">
             <div class="nav-inner">
-                <a href="#brands">Brands</a><a href="#kategori">Makeup</a><a href="#kategori">Skincare</a>
-                <a href="#kategori">Haircare</a><a href="#kategori">Bodycare</a><a href="#kategori">Fragrance</a>
-                <a href="#kategori">Tools & Accessories</a><a href="#kategori">Men</a>
-                <a href="#new">New Arrivals</a><a href="#featured">Best Sellers</a><a class="active" href="#promo">Promo</a>
+                <a href="#brands">Brands</a>
+                <a href="#kategori">Makeup</a>
+                <a href="#kategori">Skincare</a>
+                <a href="#kategori">Haircare</a>
+                <a href="#kategori">Bodycare</a>
+                <a href="#featured">Best Sellers</a>
+                <a class="active" href="#promo">Promo</a>
             </div>
         </nav>
     </header>
@@ -565,7 +1313,11 @@
                     <article class="product-card">
                         <div class="product-visual">
                             <span class="flash-tag">SPECIAL DEAL</span>
-                            <img src="https://images.unsplash.com/{{ $productPhotos[$index % count($productPhotos)] }}?auto=format&fit=crop&w=650&q=88" alt="{{ $product->name }}" loading="lazy">
+                            @if(!empty($product->image))
+                                <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" loading="lazy">
+                            @else
+                                <img src="https://images.unsplash.com/{{ $productPhotos[$index % count($productPhotos)] }}?auto=format&fit=crop&w=650&q=88" alt="{{ $product->name }}" loading="lazy">
+                            @endif
                             <button class="wishlist-heart" type="button" aria-label="Wishlist" onclick="window.location.href='{{ route('login') }}'">♡</button>
                         </div>
                         <div class="product-info">
@@ -656,7 +1408,11 @@
                 @foreach($featuredProducts as $index => $product)
                     <article class="product-card">
                         <div class="product-visual">
-                            <img src="https://images.unsplash.com/{{ $productPhotos[$index % count($productPhotos)] }}?auto=format&fit=crop&w=650&q=88" alt="{{ $product->name }}" loading="lazy">
+                            @if(!empty($product->image))
+                                <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" loading="lazy">
+                            @else
+                                <img src="https://images.unsplash.com/{{ $productPhotos[$index % count($productPhotos)] }}?auto=format&fit=crop&w=650&q=88" alt="{{ $product->name }}" loading="lazy">
+                            @endif
                             <span class="product-badge">BEST SELLER</span>
                             <button class="wishlist-heart" type="button" aria-label="Wishlist" onclick="window.location.href='{{ route('login') }}'">♡</button>
                         </div>
@@ -730,7 +1486,11 @@
                 @forelse($newProducts as $index => $product)
                     <article class="product-card">
                         <div class="product-visual">
-                            <img src="https://images.unsplash.com/{{ $productPhotos[($index + 4) % count($productPhotos)] }}?auto=format&fit=crop&w=650&q=88" alt="{{ $product->name }}" loading="lazy">
+                            @if(!empty($product->image))
+                                <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" loading="lazy">
+                            @else
+                                <img src="https://images.unsplash.com/{{ $productPhotos[($index + 4) % count($productPhotos)] }}?auto=format&fit=crop&w=650&q=88" alt="{{ $product->name }}" loading="lazy">
+                            @endif
                             <span class="product-badge">NEW</span>
                             <button class="wishlist-heart" type="button" aria-label="Wishlist" onclick="window.location.href='{{ route('login') }}'">♡</button>
                         </div>
