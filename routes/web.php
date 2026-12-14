@@ -468,6 +468,31 @@ Route::middleware(['auth', 'role:super_admin,admin,staff'])
 
     });
 
-    Route::get('/promo', function () {
+
+/*
+|--------------------------------------------------------------------------
+| HALAMAN PROMO
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/promo', function () {
     return view('store.catalog.promo');
 })->name('promo');
+
+/*
+|--------------------------------------------------------------------------
+| HALAMAN MAKEUP
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/makeup', [StoreController::class, 'makeup'])
+    ->name('makeup');
+
+/*
+|--------------------------------------------------------------------------
+| HALAMAN SKINCARE
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/skincare', [StoreController::class, 'skincare'])
+    ->name('skincare');

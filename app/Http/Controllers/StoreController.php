@@ -203,17 +203,70 @@ class StoreController extends Controller
         ));
     }
 
-    /**
- * HALAMAN BEST SELLERS.
- */
-public function bestSellers()
-{
-    $products = $this->activeProductsQuery()
-        ->where('products.is_featured', 1)
-        ->orderByDesc('products.created_at')
-        ->paginate(12)
-        ->withQueryString();
 
-    return view('store.catalog.bestsellers', compact('products'));
-}
+
+    /**
+     * HALAMAN BEST SELLERS.
+     */
+    public function bestSellers()
+    {
+        $products = $this->activeProductsQuery()
+            ->where('products.is_featured', 1)
+            ->orderByDesc('products.created_at')
+            ->paginate(12)
+            ->withQueryString();
+
+        return view('store.catalog.bestsellers', compact('products'));
+    }
+
+    /**
+     * HALAMAN MAKEUP.
+     */
+    public function makeup()
+    {
+        return $this->catalogBySlug('makeup');
+    }
+
+    /**
+     * HALAMAN SKINCARE.
+     */
+    public function skincare()
+    {
+        return $this->catalogBySlug('skincare');
+    }
+
+    private function catalogBySlug($slug)
+    {
+        $category = DB::table('categories')
+            ->where('slug', $slug)
+            ->where('is_active', 1)
+            ->first();
+
+        abort_if(!$category, 404, 'Kategori tidak ditemukan.');
+
+        $products = DB::table('products')
+            ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')
+            ->where('products.category_id', $category->id)
+            ->where('products.is_active', 1)
+            ->select(
+                'products.*',
+                'brands.name as brand_name'
+            )
+            ->addSelect([
+                'image' => DB::table('product_images')
+                    ->select('image')
+                    ->whereColumn(
+                        'product_images.product_id',
+                        'products.id'
+                    )
+                    ->orderByDesc('is_primary')
+                    ->orderBy('sort_order')
+                    ->orderBy('id')
+                    ->limit(1)
+            ])
+            ->orderByDesc('products.created_at')
+            ->paginate(12);
+
+        return view($slug, compact('category', 'products'));
+    }
 }

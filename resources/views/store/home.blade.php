@@ -1221,8 +1221,8 @@
         <nav class="main-nav">
             <div class="nav-inner">
                 <a href="#brands">Brands</a>
-                <a href="#kategori">Makeup</a>
-                <a href="#kategori">Skincare</a>
+                <a href="{{ route('makeup') }}">Makeup</a>
+                <a href="{{ route('skincare') }}">Skincare</a>
                 <a href="#kategori">Haircare</a>
                 <a href="#kategori">Bodycare</a>
                 <a href="{{ route('bestsellers') }}">Best Sellers</a>
