@@ -46,6 +46,9 @@ Route::get('/kategori/{id}', [StoreController::class, 'category'])
     ->whereNumber('id')
     ->name('categories.show');
 
+Route::get('/best-sellers', [StoreController::class, 'bestSellers'])
+    ->name('bestsellers');
+
 Route::get('/brands', [StoreController::class, 'brands'])
     ->name('brands.index');
 
@@ -450,3 +453,7 @@ Route::middleware(['auth', 'role:super_admin,admin,staff'])
             ->name('admin.flash-sales.destroy');
 
     });
+
+    Route::get('/promo', function () {
+    return view('store.catalog.promo');
+})->name('promo');

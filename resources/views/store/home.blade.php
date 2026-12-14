@@ -1225,8 +1225,8 @@
                 <a href="#kategori">Skincare</a>
                 <a href="#kategori">Haircare</a>
                 <a href="#kategori">Bodycare</a>
-                <a href="#featured">Best Sellers</a>
-                <a class="active" href="#promo">Promo</a>
+                <a href="{{ route('bestsellers') }}">Best Sellers</a>
+                <a href="/promo">Promo</a>
             </div>
         </nav>
     </header>
@@ -1379,7 +1379,7 @@
                     ];
                 @endphp
                 @foreach($categoryVisuals as $visual)
-                    <a class="category-item" href="#featured">
+                    <a class="category-item" href="{{ $visual[0] === 'Best Sellers' ? route('bestsellers') : '#featured' }}">
                         <div class="category-circle">
                             @if($visual[1])
                                 <img src="{{ $visual[1] }}" alt="{{ $visual[0] }}" loading="lazy">
@@ -1402,7 +1402,7 @@
         <section class="page-section" id="featured">
             <div class="section-heading">
                 <div><div class="section-eyebrow">Customer favorites</div><h2>Best Sellers</h2></div>
-                <a href="#new" class="see-all">Lihat Semua ›</a>
+                <a href="{{ route('bestsellers') }}" class="see-all">Lihat Semua ›</a>
             </div>
             <div class="products">
                 @foreach($featuredProducts as $index => $product)
@@ -1546,7 +1546,7 @@
     <footer class="footer" id="footer">
         <div class="footer-inner">
             <div><div class="footer-logo">✦ VELORA</div><p>Beauty is not about perfection. It is about feeling confident in your own skin.</p><p>Discover your beauty, define your confidence.</p></div>
-            <div><h4>EXPLORE</h4><p><a href="#kategori">Shop by Category</a></p><p><a href="#featured">Best Sellers</a></p><p><a href="#new">New Arrivals</a></p><p><a href="#promo">Promotions</a></p></div>
+            <div><h4>EXPLORE</h4><p><a href="#kategori">Shop by Category</a></p><p><a href="{{ route('bestsellers') }}">Best Sellers</a></p><p><a href="#new">New Arrivals</a></p><p><a href="#promo">Promotions</a></p></div>
             <div><h4>MY ACCOUNT</h4>
                 @guest
                     <p><a href="{{ route('login') }}">Login</a></p>
@@ -1574,7 +1574,7 @@
                 <a href="#flash-sale" class="popup-offer offer-one">
                     <span class="offer-icon">✦</span><small>BEAUTY DEALS</small><strong>Flash Sale Picks</strong><span>Jelajahi pilihan promo</span>
                 </a>
-                <a href="#featured" class="popup-offer offer-two">
+                <a href="{{ route('bestsellers') }}" class="popup-offer offer-two">
                     <span class="offer-icon">♡</span><small>COMMUNITY FAVORITES</small><strong>Best Sellers</strong><span>Produk pilihan pelanggan</span>
                 </a>
                 <a href="#new" class="popup-offer offer-three">

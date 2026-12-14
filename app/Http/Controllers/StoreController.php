@@ -202,4 +202,18 @@ class StoreController extends Controller
             'products'
         ));
     }
+
+    /**
+ * HALAMAN BEST SELLERS.
+ */
+public function bestSellers()
+{
+    $products = $this->activeProductsQuery()
+        ->where('products.is_featured', 1)
+        ->orderByDesc('products.created_at')
+        ->paginate(12)
+        ->withQueryString();
+
+    return view('store.catalog.bestsellers', compact('products'));
+}
 }
