@@ -574,6 +574,12 @@
             <span>Manajemen Produk</span>
         </a>
 
+        <a href="{{ route('admin.best-sellers.index') }}"
+           class="{{ $isActive('admin.best-sellers.*') }}">
+            <i class="bi bi-star-fill"></i>
+            <span>Kelola Best Seller</span>
+        </a>
+
         <a href="{{ route('admin.categories.index') }}"
            class="{{ $isActive('admin.categories.*') }}">
             <i class="bi bi-tags"></i>

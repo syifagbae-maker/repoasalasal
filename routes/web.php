@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -27,6 +26,7 @@ use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\FlashSaleController;
+use App\Http\Controllers\Admin\BestSellerController;
 
 
 /*
@@ -225,6 +225,20 @@ Route::middleware(['auth', 'role:super_admin,admin,staff'])
 
         Route::post('/products', [ProductController::class, 'store'])
             ->name('admin.products.store');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | KELOLA BEST SELLER
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/best-sellers', [BestSellerController::class, 'index'])
+            ->name('admin.best-sellers.index');
+
+        Route::patch('/best-sellers/{id}/toggle', [BestSellerController::class, 'toggle'])
+            ->whereNumber('id')
+            ->name('admin.best-sellers.toggle');
 
 
         /*
