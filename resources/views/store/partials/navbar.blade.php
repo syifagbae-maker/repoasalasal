@@ -59,8 +59,8 @@
             <a href="{{ route('brands.index') }}" class="{{ request()->routeIs('brands.*') ? 'active' : '' }}">Brands</a>
             <a href="{{ route('home') }}#kategori">Makeup</a>
             <a href="{{ route('home') }}#kategori">Skincare</a>
-            <a href="{{ route('home') }}#kategori">Haircare</a>
-            <a href="{{ route('home') }}#kategori">Bodycare</a>
+            <a href="{{ route('haircare') }}" class="{{ request()->routeIs('haircare') ? 'active' : '' }}">Haircare</a>
+            <a href="{{ route('bodycare') }}" class="{{ request()->routeIs('bodycare') ? 'active' : '' }}">Bodycare</a>
             <a href="{{ route('bestsellers') }}" class="{{ request()->routeIs('bestsellers') ? 'active' : '' }}">Best Sellers</a>
             <a href="{{ route('promo') }}" class="{{ request()->routeIs('promo') ? 'active' : '' }}">Promo</a>
         </div>

@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -26,7 +27,6 @@ use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\FlashSaleController;
-use App\Http\Controllers\Admin\BestSellerController;
 
 
 /*
@@ -40,6 +40,10 @@ Route::get('/', [StoreController::class, 'index'])
 
 Route::get('/produk/{id}', [StoreController::class, 'show'])
     ->name('products.show');
+
+// HALAMAN KHUSUS HAIRCARE & BODYCARE
+Route::get('/haircare', [StoreController::class, 'haircare'])->name('haircare');
+Route::get('/bodycare', [StoreController::class, 'bodycare'])->name('bodycare');
 
 // KATALOG CUSTOMER: kategori dan brand dari database Admin
 Route::get('/kategori/{id}', [StoreController::class, 'category'])
@@ -225,20 +229,6 @@ Route::middleware(['auth', 'role:super_admin,admin,staff'])
 
         Route::post('/products', [ProductController::class, 'store'])
             ->name('admin.products.store');
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | KELOLA BEST SELLER
-        |--------------------------------------------------------------------------
-        */
-
-        Route::get('/best-sellers', [BestSellerController::class, 'index'])
-            ->name('admin.best-sellers.index');
-
-        Route::patch('/best-sellers/{id}/toggle', [BestSellerController::class, 'toggle'])
-            ->whereNumber('id')
-            ->name('admin.best-sellers.toggle');
 
 
         /*

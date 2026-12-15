@@ -1223,8 +1223,8 @@
                 <a href="#brands">Brands</a>
                 <a href="#kategori">Makeup</a>
                 <a href="#kategori">Skincare</a>
-                <a href="#kategori">Haircare</a>
-                <a href="#kategori">Bodycare</a>
+                <a href="{{ route('haircare') }}">Haircare</a>
+                <a href="{{ route('bodycare') }}">Bodycare</a>
                 <a href="{{ route('bestsellers') }}">Best Sellers</a>
                 <a href="/promo">Promo</a>
             </div>
@@ -1487,7 +1487,7 @@
                     ];
                 @endphp
                 @foreach($categoryVisuals as $visual)
-                    <a class="category-item" href="{{ $visual[0] === 'Best Sellers' ? route('bestsellers') : '#featured' }}">
+                    <a class="category-item" href="{{ $visual[0] === 'Haircare' ? route('haircare') : ($visual[0] === 'Bodycare' ? route('bodycare') : ($visual[0] === 'Best Sellers' ? route('bestsellers') : '#featured')) }}">
                         <div class="category-circle">
                             @if($visual[1])
                                 <img src="{{ $visual[1] }}" alt="{{ $visual[0] }}" loading="lazy">

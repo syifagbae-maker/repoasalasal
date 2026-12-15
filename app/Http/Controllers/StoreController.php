@@ -158,6 +158,61 @@ class StoreController extends Controller
     }
 
     /**
+     * Halaman kategori induk Hair Care dan Body Care.
+     * Produk dari seluruh subkategori aktif digabung otomatis.
+     */
+    public function haircare()
+    {
+        return $this->parentCategoryPage('Hair Care', 'Haircare');
+    }
+
+    public function bodycare()
+    {
+        return $this->parentCategoryPage('Body Care', 'Bodycare');
+    }
+
+    private function parentCategoryPage($categoryName, $pageTitle)
+    {
+        $category = DB::table('categories')
+            ->whereNull('parent_id')
+            ->where('is_active', 1)
+            ->whereRaw('LOWER(name) = ?', [strtolower($categoryName)])
+            ->first();
+
+        if (!$category) {
+            $slugs = $categoryName === 'Hair Care'
+                ? ['hair-care', 'haircare']
+                : ['body-care', 'bodycare'];
+
+            $category = DB::table('categories')
+                ->whereNull('parent_id')
+                ->where('is_active', 1)
+                ->whereIn('slug', $slugs)
+                ->first();
+        }
+
+        abort_if(!$category, 404, 'Kategori ' . $pageTitle . ' belum tersedia.');
+
+        $subcategories = DB::table('categories')
+            ->where('parent_id', $category->id)
+            ->where('is_active', 1)
+            ->orderBy('name')
+            ->get();
+
+        $categoryIds = $subcategories->pluck('id')->push($category->id)->all();
+
+        $products = $this->activeProductsQuery()
+            ->whereIn('products.category_id', $categoryIds)
+            ->orderByDesc('products.created_at')
+            ->paginate(12)
+            ->withQueryString();
+
+        return view('store.catalog.parent-category', compact(
+            'category', 'pageTitle', 'subcategories', 'products'
+        ));
+    }
+
+    /**
      * DAFTAR SEMUA BRAND.
      */
     public function brands()
