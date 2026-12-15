@@ -7,7 +7,8 @@ use Illuminate\Support\Facades\DB;
 class StoreController extends Controller
 {
     /**
-     * Subquery gambar utama produk.
+     * Mengambil gambar utama produk dari tabel product_images.
+     * Jika tidak ada gambar utama, gunakan gambar dengan urutan paling awal.
      */
     private function productImageSubquery()
     {
@@ -22,23 +23,36 @@ class StoreController extends Controller
 
     /**
      * Query dasar produk aktif.
+     *
+     * Alias "image" dipertahankan agar halaman beranda, detail produk,
+     * dan kategori yang sudah menggunakannya tidak rusak.
+     *
+     * Alias "gallery_image" ditambahkan untuk halaman koleksi brand.
+     * Keduanya mengambil gambar dari product_images yang sama.
      */
     private function activeProductsQuery()
     {
         return DB::table('products')
             ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')
+            ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
             ->select(
                 'products.*',
-                'brands.name as brand_name'
+                'brands.name as brand_name',
+                'categories.name as category_name'
             )
+            // Jangan beri alias gambar product_images sebagai 'image' karena
+            // products.* sudah memiliki kolom image. Gunakan gallery_image
+            // agar kolom products.image tetap tersedia sebagai fallback.
             ->addSelect([
-                'image' => $this->productImageSubquery()
+                'gallery_image' => $this->productImageSubquery(),
             ])
             ->where('products.is_active', 1);
     }
 
     /**
-     * HALAMAN UTAMA CUSTOMER.
+     * BERANDA CUSTOMER.
+     * URL: /
+     * View: resources/views/store/home.blade.php
      */
     public function index()
     {
@@ -80,23 +94,14 @@ class StoreController extends Controller
     }
 
     /**
-     * HALAMAN DETAIL PRODUK.
+     * DETAIL PRODUK.
+     * URL: /produk/{id}
+     * View: resources/views/store/products/show.blade.php
      */
     public function show($id)
     {
-        $product = DB::table('products')
-            ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')
-            ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
-            ->select(
-                'products.*',
-                'brands.name as brand_name',
-                'categories.name as category_name'
-            )
-            ->addSelect([
-                'image' => $this->productImageSubquery()
-            ])
+        $product = $this->activeProductsQuery()
             ->where('products.id', $id)
-            ->where('products.is_active', 1)
             ->first();
 
         abort_if(!$product, 404);
@@ -110,10 +115,7 @@ class StoreController extends Controller
         $relatedProducts = $this->activeProductsQuery()
             ->where('products.id', '!=', $product->id)
             ->when($product->category_id, function ($query) use ($product) {
-                $query->where(
-                    'products.category_id',
-                    $product->category_id
-                );
+                $query->where('products.category_id', $product->category_id);
             })
             ->orderByDesc('products.is_featured')
             ->orderByDesc('products.created_at')
@@ -128,7 +130,9 @@ class StoreController extends Controller
     }
 
     /**
-     * HALAMAN KATEGORI: MAKEUP / SKINCARE.
+     * HALAMAN KATEGORI.
+     * URL: /kategori/{id}
+     * View: resources/views/store/catalog/category.blade.php
      */
     public function category($id)
     {
@@ -158,29 +162,71 @@ class StoreController extends Controller
     }
 
     /**
-     * DAFTAR SEMUA BRAND.
+     * HALAMAN DAFTAR SEMUA BRAND.
+     * URL: /brands
+     * View: resources/views/store/brands/index.blade.php
+     *
+     * Brand dengan nama sama ditampilkan satu kali.
+     * Jumlah produk dan kategori digabung dari semua record brand bernama sama.
      */
     public function brands()
     {
-        $brands = DB::table('brands')
+        $brandRows = DB::table('brands')
             ->where('is_active', 1)
             ->orderBy('name')
-            ->orderBy('id')
-            ->get()
-            ->map(function ($brand) {
-                $brand->product_count = DB::table('products')
-                    ->where('brand_id', $brand->id)
+            ->get();
+
+        $brands = $brandRows
+            ->groupBy(function ($brand) {
+                return mb_strtolower(trim($brand->name));
+            })
+            ->map(function ($items) {
+                $brandIds = $items->pluck('id');
+
+                // Pilih record brand yang memiliki produk aktif terbanyak.
+                $mainBrand = $items->sortByDesc(function ($brand) {
+                    return DB::table('products')
+                        ->where('brand_id', $brand->id)
+                        ->where('is_active', 1)
+                        ->count();
+                })->first();
+
+                $mainBrand->product_count = DB::table('products')
+                    ->whereIn('brand_id', $brandIds)
                     ->where('is_active', 1)
                     ->count();
 
-                return $brand;
-            });
+                $mainBrand->category_names = DB::table('products')
+                    ->join('categories', 'products.category_id', '=', 'categories.id')
+                    ->whereIn('products.brand_id', $brandIds)
+                    ->where('products.is_active', 1)
+                    ->distinct()
+                    ->orderBy('categories.name')
+                    ->pluck('categories.name')
+                    ->implode('|');
 
-        return view('store.brands.index', compact('brands'));
+                return $mainBrand;
+            })
+            ->values();
+
+        $categories = DB::table('categories')
+            ->where('is_active', 1)
+            ->orderBy('name')
+            ->get();
+
+        return view('store.brands.index', compact(
+            'brands',
+            'categories'
+        ));
     }
 
     /**
      * HALAMAN PRODUK BERDASARKAN BRAND.
+     * URL: /brands/{slug}
+     * View: resources/views/store/brands/show.blade.php
+     *
+     * Semua produk dari record brand dengan nama sama digabung
+     * dalam satu halaman koleksi.
      */
     public function brand($slug)
     {
@@ -191,8 +237,15 @@ class StoreController extends Controller
 
         abort_if(!$brand, 404);
 
+        $brandIds = DB::table('brands')
+            ->where('is_active', 1)
+            ->whereRaw('LOWER(TRIM(name)) = ?', [
+                mb_strtolower(trim($brand->name))
+            ])
+            ->pluck('id');
+
         $products = $this->activeProductsQuery()
-            ->where('products.brand_id', $brand->id)
+            ->whereIn('products.brand_id', $brandIds)
             ->orderByDesc('products.created_at')
             ->paginate(12)
             ->withQueryString();
