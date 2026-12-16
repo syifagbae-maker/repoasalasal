@@ -134,14 +134,14 @@
         .breadcrumb .separator { margin: 0 9px; color: #d8a4bc; }
 
         .page-wrap {
-            max-width: 1320px;
+            max-width: 1240px;
             margin: auto;
-            padding: 0 28px;
+            padding: 0 20px;
         }
 
         .product-card {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
             gap: clamp(25px, 4vw, 54px);
             padding: clamp(18px, 3vw, 34px);
             background: rgba(255, 255, 255, .94);
@@ -167,7 +167,7 @@
         .gallery, .product-info { min-width: 0; position: relative; }
 
         .main-image {
-            height: clamp(360px, 40vw, 520px);
+            height: clamp(340px, 43vw, 535px);
             border-radius: 22px;
             border: 1px solid #f8d6e6;
             background:
@@ -189,11 +189,9 @@
         }
 
         .main-image img {
-            width: 60%;
-            height: 60%;
-            max-width: 320px;
-            max-height: 320px;
-            padding: 8px;
+            width: 100%;
+            height: 100%;
+            padding: 28px;
             object-fit: contain;
             position: relative;
             z-index: 1;
@@ -515,7 +513,7 @@
         }
 
         .related-section {
-            max-width: 1320px;
+            max-width: 1240px;
             margin: 42px auto 58px;
             padding: 0 20px;
         }
@@ -603,113 +601,6 @@
             background: linear-gradient(105deg, #8f164f, #c90068 50%, #8f164f);
         }
 
-        /* HEADER DISELARASKAN DENGAN HALAMAN HOME VELORA */
-        .announcement {
-            min-height: 36px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 18px;
-            padding: 7px 14px;
-            background: linear-gradient(90deg, #df8bad, #e9a3bd, #d984aa);
-            color: #fff;
-            font-size: 10px;
-            font-weight: 800;
-            letter-spacing: .45px;
-        }
-        .site-header {
-            position: sticky;
-            top: 0;
-            z-index: 50;
-            background: rgba(255, 250, 253, .97);
-            backdrop-filter: blur(14px);
-            box-shadow: 0 4px 18px rgba(94, 49, 73, .06);
-            border-bottom: 1px solid #f2e2ea;
-        }
-        .header-main {
-            max-width: 1460px;
-            min-height: 78px;
-            margin: auto;
-            padding: 12px 34px;
-            display: grid;
-            grid-template-columns: 230px minmax(220px, 1fr) auto;
-            align-items: center;
-            gap: 28px;
-        }
-        .logo {
-            color: #c93681;
-            font: 700 36px 'Playfair Display', serif;
-            letter-spacing: 2px;
-            line-height: 1;
-            text-shadow: none;
-        }
-        .logo small {
-            display: block;
-            margin-top: 5px;
-            text-align: center;
-            color: #a66b89;
-            font: 800 8px 'DM Sans', sans-serif;
-            letter-spacing: 4px;
-        }
-        .header-search { position: relative; width: 100%; }
-        .header-search input {
-            width: 100%; height: 44px; padding: 0 48px 0 20px;
-            border: 1px solid #edcada; border-radius: 28px; outline: none;
-            background: #fff; color: #594b55; font-size: 12px;
-            box-shadow: 0 2px 7px rgba(119, 68, 94, .035);
-        }
-        .header-search input:focus { border-color: #df81ad; box-shadow: 0 0 0 3px rgba(217,67,142,.09); }
-        .header-search input::placeholder { color: #a497a0; }
-        .header-search button {
-            position: absolute; right: 8px; top: 6px; width: 32px; height: 32px;
-            border: 0; border-radius: 50%; background: transparent; color: var(--pink);
-            font-size: 20px; cursor: pointer;
-        }
-        .header-links {
-            display: flex; align-items: center; justify-content: flex-end;
-            gap: 20px; font-size: 12px; font-weight: 800; white-space: nowrap;
-        }
-        .header-links a { display: inline-flex; align-items: center; gap: 6px; transition: .2s; }
-        .header-links a:hover { color: var(--hot); transform: translateY(-1px); }
-        .header-links i { color: #c93681; margin: 0; font-size: 15px; }
-        .header-logout { display: inline-flex; }
-        .header-logout button { border: 0; background: transparent; color: #9b5278; font-size: 12px; font-weight: 800; cursor: pointer; }
-        .header-logout button:hover { color: var(--hot); }
-        .main-nav { background: #fff9fc; border-top: 1px solid #f7eaf0; }
-        .nav-inner {
-            max-width: 1460px; min-height: 47px; margin: auto; padding: 0 34px;
-            display: flex; justify-content: center; align-items: center;
-            gap: clamp(18px, 3vw, 43px); overflow-x: auto;
-        }
-        .nav-inner a {
-            position: relative; padding: 15px 0; color: #3e333c;
-            font-size: 12px; font-weight: 900; letter-spacing: .65px; white-space: nowrap;
-        }
-        .nav-inner a::after {
-            content: ''; position: absolute; left: 0; right: 100%; bottom: 8px;
-            height: 2px; background: var(--pink); transition: .2s;
-        }
-        .nav-inner a:hover, .nav-inner a.active { color: var(--hot); }
-        .nav-inner a:hover::after, .nav-inner a.active::after { right: 0; }
-        @media (max-width: 900px) {
-            .header-main { grid-template-columns: 1fr auto; gap: 12px 18px; padding: 13px 20px; }
-            .header-search { grid-column: 1 / -1; grid-row: 2; }
-            .header-links { gap: 14px; }
-            .nav-inner { justify-content: flex-start; }
-        }
-        @media (max-width: 600px) {
-            .announcement { gap: 8px; font-size: 8px; }
-            .header-main { padding: 12px 15px; grid-template-columns: 1fr; }
-            .logo { font-size: 29px; justify-self: start; }
-            .logo small { text-align: left; padding-left: 8px; }
-            .header-links { grid-row: 2; justify-content: space-between; gap: 8px; font-size: 10px; }
-            .header-search { grid-row: 3; }
-            .nav-inner { padding: 0 16px; gap: 23px; min-height: 43px; }
-            .nav-inner a { font-size: 11px; }
-            .product-card { grid-template-columns: 1fr; }
-        }
-
         @media (max-width: 900px) {
             .product-card { grid-template-columns: 1fr; }
             .main-image { height: min(68vw, 500px); }
@@ -726,13 +617,7 @@
             .breadcrumb { margin: 19px auto 14px; }
             .product-card { padding: 14px; gap: 22px; border-radius: 20px; }
             .main-image { height: 310px; border-radius: 16px; }
-            .main-image img {
-                width: 65%;
-                height: 65%;
-                max-width: 230px;
-                max-height: 230px;
-                padding: 8px;
-            }
+            .main-image img { padding: 20px; }
             h1 { font-size: 27px; }
             .price-panel { padding: 17px; }
             .action-buttons { grid-template-columns: 1fr; }
@@ -746,36 +631,20 @@
     </style>
 </head>
 <body>
-    <div class="announcement">
-        <span>✓ 100% Original</span><span>|</span>
-        <span>♧ Gratis Ongkir Min. Belanja Rp199.000</span><span>|</span>
-        <span>◇ Banyak Promo</span><span>|</span>
-        <span>✧ Beauty Rewards</span>
-    </div>
+    <div class="announcement">✦ VELORA BEAUTY — DISCOVER YOUR BEAUTY, DEFINE YOUR CONFIDENCE ✦</div>
 
     <header class="site-header">
-        <div class="header-main">
-            <a href="{{ route('home') }}" class="logo">✦ VELORA<small>BEAUTY & CARE</small></a>
-
-            <form class="header-search" action="{{ route('home') }}" method="GET">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari produk, brand, atau kategori..." aria-label="Cari produk">
-                <button type="submit" aria-label="Cari">⌕</button>
-            </form>
+        <div class="header-inner">
+            <a href="{{ route('home') }}" class="logo">
+                ✦ VELORA
+                <small>BEAUTY & CARE</small>
+            </a>
 
             <div class="header-links">
-                @guest
-                    <a href="{{ route('login') }}"><i class="bi bi-person"></i><span>Masuk / Daftar</span></a>
-                    <a href="{{ route('login') }}"><i class="bi bi-heart"></i><span>Wishlist</span></a>
-                    <a href="{{ route('login') }}"><i class="bi bi-bag"></i><span>Keranjang</span></a>
-                @else
-                    <a href="{{ route('home') }}"><i class="bi bi-person-circle"></i><span>{{ Auth::user()->name }}</span></a>
-                    <a href="{{ route('wishlist.index') }}"><i class="bi bi-heart"></i><span>Wishlist</span></a>
-                    <a href="{{ route('cart.index') }}"><i class="bi bi-bag"></i><span>Keranjang</span></a>
-                    <form class="header-logout" action="{{ route('logout') }}" method="POST">
-                        @csrf
-                        <button type="submit">Keluar</button>
-                    </form>
-                @endguest
+                <a href="{{ route('home') }}"><i class="bi bi-house-heart"></i>Beranda</a>
+                <a href="{{ route('login') }}"><i class="bi bi-heart"></i>Wishlist</a>
+                <a href="{{ auth()->check() ? route('cart.index') : route('login') }}"><i class="bi bi-bag-heart"></i>Keranjang</a>
+                <a href="{{ route('login') }}"><i class="bi bi-person"></i>Akun</a>
             </div>
         </div>
 
@@ -784,7 +653,7 @@
                 <a href="{{ route('home') }}">HOME</a>
                 <a href="{{ route('home') }}#kategori">SKINCARE</a>
                 <a href="{{ route('home') }}#kategori">MAKEUP</a>
-                <a href="{{ \Illuminate\Support\Facades\Route::has('brands.index') ? route('brands.index') : route('home') }}">BRANDS</a>
+                <a href="{{ route('home') }}#brands">BRANDS</a>
                 <a href="{{ route('home') }}#promo">PROMO</a>
             </div>
         </nav>
@@ -804,37 +673,17 @@
                 <div class="main-image">
                     <span class="image-badge"><i class="bi bi-stars"></i> VELORA BEAUTY PICK</span>
 
-                    @php
-                        // Gambar utama wajib berasal dari product_images melalui StoreController.
-                        $image = $product->gallery_image ?? null;
-
-                        if ($image) {
-                            $image = str_replace('\\', '/', $image);
-                            $image = preg_replace(
-                                '#^(public/|storage/|app/public/)#i',
-                                '',
-                                ltrim($image, '/')
-                            );
-
-                            $imageUrl = preg_match('/^https?:\/\//i', $image)
-                                ? $image
-                                : asset('storage/' . $image);
-                        } else {
-                            $imageUrl = null;
-                        }
-                    @endphp
-
-                    @if($imageUrl)
+                    @if(!empty($product->image))
                         <img
-                            src="{{ $imageUrl }}"
+                            src="{{ asset('storage/' . $product->image) }}"
                             alt="{{ $product->name }}"
-                            onerror="this.style.display='none';"
+                            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1000&q=85';"
                         >
                     @else
-                        <div class="related-placeholder">
-                            <i class="bi bi-image"></i>
-                            <span>Foto produk belum tersedia</span>
-                        </div>
+                        <img
+                            src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1000&q=85"
+                            alt="{{ $product->name }}"
+                        >
                     @endif
                 </div>
 
@@ -978,37 +827,14 @@
                 @foreach($relatedProducts as $related)
                     <a href="{{ route('products.show', $related->id) }}" class="related-card">
                         <div class="related-image">
-                            @php
-                                // Produk serupa juga wajib memakai gambar dari product_images.
-                                $relatedImage = $related->gallery_image ?? null;
-
-                                if ($relatedImage) {
-                                    $relatedImage = str_replace('\\', '/', $relatedImage);
-                                    $relatedImage = preg_replace(
-                                        '#^(public/|storage/|app/public/)#i',
-                                        '',
-                                        ltrim($relatedImage, '/')
-                                    );
-
-                                    $relatedImageUrl = preg_match('/^https?:\/\//i', $relatedImage)
-                                        ? $relatedImage
-                                        : asset('storage/' . $relatedImage);
-                                } else {
-                                    $relatedImageUrl = null;
-                                }
-                            @endphp
-
-                            @if($relatedImageUrl)
+                            @if(!empty($related->image))
                                 <img
-                                    src="{{ $relatedImageUrl }}"
+                                    src="{{ asset('storage/' . $related->image) }}"
                                     alt="{{ $related->name }}"
                                     loading="lazy"
-                                    onerror="this.style.display='none';"
                                 >
                             @else
-                                <div class="related-placeholder">
-                                    <i class="bi bi-image"></i>
-                                </div>
+                                <div class="related-placeholder"><i class="bi bi-image"></i></div>
                             @endif
                         </div>
 
